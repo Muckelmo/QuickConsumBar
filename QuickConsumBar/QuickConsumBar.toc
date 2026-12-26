@@ -4,6 +4,7 @@
 ## Author: Muckelmo, Marten Elfving
 ## Version: @project-version@
 ## IconTexture: 134842
+## X-Curse-Project-ID: 1906059
 ## SavedVariablesPerCharacter: QuickConsumBarCharDB
 #@debug@
 ## SavedVariables: QuickConsumBarDB, QuickConsumBarSelfTest
