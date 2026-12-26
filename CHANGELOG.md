@@ -1,11 +1,9 @@
-# QuickConsumBar next
+# QuickConsumBar 0.5.0
 
-- **New name:** this is QuickConsumBar, a fork of QuickFoodBar by Marten Elfving. It is a new addon to the game: set your key again (Options > Keybindings), and remove the old QuickFoodBar folder. The command is now /qcb.
-
-- **New:** The list also shows elixirs, flasks, scrolls and items for your weapon (sharpening stones, weightstones, oils). They come first, before your food and drink, each kind with its own tab.
-- **New:** A buff you already have is left out, and so is a weaker item while a stronger buff of the same kind is on you, whether it comes from an item or a class spell. The list shows what is still missing.
-- **New:** After you use a buff item the list stays open and the next one moves up, so you can click through your buffs.
-- **New:** A sharpening stone or oil goes on your weapon with one click: on the main hand, or on the off hand when the main hand already has one.
-- **New:** Only buffs your class has a use for are listed. Change that in Settings > Consumables > Buffs for.
-- **New:** Potions and bandages are listed after the food and drink.
-- All of this can be turned off in Settings > Consumables.
+- **New name:** QuickConsumBar is a fork of QuickFoodBar by Marten Elfving. The game sees a new addon: set your key again, and remove the old QuickFoodBar folder. The command is now /qcb.
+- **New:** The list also shows elixirs, flasks, scrolls and weapon items (sharpening stones, weightstones, oils), before your food and drink. Each kind has its own tab. Potions and bandages come last.
+- **New:** A buff you already have is left out, and so is a weaker item while a stronger buff of the same kind is on you, from an item or a class spell. The list shows what is missing.
+- **New:** After a buff item the list stays open and the next one moves up, so you can click through your buffs.
+- **New:** A sharpening stone or oil goes on your weapon with one click, on the hand that has none yet.
+- **New:** Only buffs your class has a use for are listed. The first-time window now shows on each character and asks which buffs to list.
+- Everything can be changed in Settings > Consumables.
