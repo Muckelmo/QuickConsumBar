@@ -371,21 +371,14 @@ describe("SettingsPanel.Register", function()
 		Uninstall()
 	end)
 
-	it("has a Minimap button checkbox on the main page that shows or hides the button at once", function()
+	it("has a Minimap button checkbox on the main page", function()
 		local panel = InstallSettings()
-		local changed = {}
-		Settings.SetOnValueChangedCallback = function(variable, fn) changed[variable] = fn end
 		local saved = ns.Options.Init({})
 		SettingsPanel.Register(saved)
 		local row = RowFor(panel, "minimapButton")
 		assert.equals("checkbox", row.kind)
 		assert.equals(saved, row.setting.tbl)
 		assert.equals(ns.Options.DEFAULTS.minimapButton, row.setting.default)
-		local refreshed = 0
-		ns.MinimapButton = { Refresh = function() refreshed = refreshed + 1 end }
-		changed[row.setting.variable]()
-		assert.equals(1, refreshed)
-		ns.MinimapButton = nil
 		Uninstall()
 	end)
 

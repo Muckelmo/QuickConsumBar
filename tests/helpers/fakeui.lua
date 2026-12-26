@@ -39,6 +39,7 @@ function Region:IsShown()
 	return true
 end
 function Region:IsOwnShown() return self.shown end
+function Region:IsVisible() return self:IsShown() end
 function Region:SetAlpha(a) self.alpha = a end
 function Region:GetAlpha() return self.alpha end
 function Region:ClearAllPoints() self.points = {} end

@@ -80,16 +80,42 @@ describe("minimap button", function()
 		assert.is_false(Button():IsOwnShown())
 	end)
 
+	-- Whether the open list leaves `frame` uncovered.
+	local function Clear(frame)
+		local p = List().frame.points[1]
+		local left, top = p.x, p.y
+		local right, bottom = left + List().frame:GetWidth(), top - List().frame:GetHeight()
+		return right <= frame:GetLeft() or left >= frame:GetRight() or bottom >= frame:GetTop() or top <= frame:GetBottom()
+	end
+
 	it("opens the list beside the minimap on a left-click, and closes it on the next", function()
 		Start(MINIMAP)
 		Click("LeftButton")
 		assert.is_true(List():IsShown())
-		local p = List().frame.points[1]
-		local left, top = p.x, p.y
-		local right, bottom = left + List().frame:GetWidth(), top - List().frame:GetHeight()
-		local outside = right <= Minimap:GetLeft() or left >= Minimap:GetRight() or bottom >= Minimap:GetTop() or top <= Minimap:GetBottom()
-		assert.is_true(outside)
+		assert.is_true(Clear(Minimap))
+		assert.is_true(Clear(Button()))
 		Click("LeftButton")
+		assert.is_false(List():IsShown())
+	end)
+
+	it("opens the list clear of the button wherever the button sits on the edge", function()
+		Start(MINIMAP)
+		for angle = 0, 345, 15 do
+			QuickConsumBarDB.minimapAngle = angle
+			ns.MinimapButton.Refresh()
+			Click("LeftButton")
+			assert.is_true(Clear(Minimap), "over the minimap at " .. angle)
+			assert.is_true(Clear(Button()), "over the button at " .. angle)
+			List():HideNow()
+		end
+	end)
+
+	it("lets a click where the hidden button sits close a list the key opened", function()
+		QuickConsumBarDB = { keyMode = "press", minimapButton = false }
+		Start(MINIMAP)
+		QuickConsumBar_OnBinding("down")
+		Button().mouseOver = true
+		FakeUI.Fire("GLOBAL_MOUSE_DOWN", "LeftButton")
 		assert.is_false(List():IsShown())
 	end)
 
@@ -116,6 +142,14 @@ describe("minimap button", function()
 
 	it("opens the settings on a right-click", function()
 		Start(MINIMAP)
+		Click("RightButton")
+		assert.equals(7, opened)
+		assert.is_false(List():IsShown())
+	end)
+
+	it("closes an open list on a right-click, as the gear does", function()
+		Start(MINIMAP)
+		Click("LeftButton")
 		Click("RightButton")
 		assert.equals(7, opened)
 		assert.is_false(List():IsShown())

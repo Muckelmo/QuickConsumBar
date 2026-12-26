@@ -768,6 +768,15 @@ SelfTest.Add("minimap", function(t)
 	t:Expect(distance >= data.radius and distance <= data.radius + button:GetWidth(), "the button is not on the minimap's edge")
 	t:Expect(data.left >= 0 and data.bottom >= 0 and data.right <= UIParent:GetWidth() and data.top <= UIParent:GetHeight(),
 		"the button is partly off screen")
+	-- The settings checkbox: the button follows it at once, both ways.
+	local setting = Settings.GetSetting and Settings.GetSetting("QuickConsumBar_MinimapButton")
+	if setting and setting.SetValue then
+		setting:SetValue(not data.wanted)
+		data.shownAfterToggle = button:IsShown()
+		setting:SetValue(data.wanted)
+		data.shownAfterToggleBack = button:IsShown()
+		t:Expect(data.shownAfterToggle ~= data.wanted and data.shownAfterToggleBack == data.wanted, "the button does not follow the settings checkbox at once")
+	end
 end)
 
 -- What the buff rules see in this client: the class and its role, the buffs and weapons read, and

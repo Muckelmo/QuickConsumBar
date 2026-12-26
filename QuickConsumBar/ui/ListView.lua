@@ -471,7 +471,7 @@ function View:OnMouseDownAnywhere()
 	-- A click on the button that opened the list is its toggle: let that click close it.
 	if self.anchor and self.anchor.frame and self.anchor.frame:IsMouseOver() then return end
 	for _, frame in ipairs(self.toggles) do
-		if frame:IsMouseOver() then return end
+		if frame:IsVisible() and frame:IsMouseOver() then return end
 	end
 	self.onClose()
 end

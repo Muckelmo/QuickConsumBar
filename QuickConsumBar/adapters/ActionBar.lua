@@ -123,14 +123,16 @@ local function Edges(frame)
 end
 
 -- Where the list opens beside `button`: { frame, centerX, centerY, top, bottom, left, right } in
--- UIParent units (see ListLayout.Beside). The edges are those of `bar`, the frame the list must not
--- cover; without one, those of the button's action bar, or of the button alone.
+-- UIParent units (see ListLayout.Beside). The edges are the box the list must not cover: `bar` and
+-- the button together; without a bar, the button's action bar, or the button alone.
 function ActionBar.AnchorFor(button, bar)
 	local left, right, top, bottom = Edges(button)
 	local anchor = { frame = button, centerX = (left + right) / 2, centerY = (top + bottom) / 2,
 		left = left, right = right, top = top, bottom = bottom }
 	if bar then
-		anchor.left, anchor.right, anchor.top, anchor.bottom = Edges(bar)
+		local barLeft, barRight, barTop, barBottom = Edges(bar)
+		anchor.left, anchor.right = math.min(left, barLeft), math.max(right, barRight)
+		anchor.top, anchor.bottom = math.max(top, barTop), math.min(bottom, barBottom)
 		return anchor
 	end
 	-- The whole bar, so the list does not cover its other buttons: the first parent that (all but a

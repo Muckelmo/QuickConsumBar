@@ -102,7 +102,7 @@ local function CheckWelcome()
 end
 
 -- The minimap button: a left-click opens the list beside the minimap or closes it, a right-click
--- opens the settings.
+-- closes it and opens the settings.
 local function MakeMinimapButton()
 	local button
 	button = ns.MinimapButton.Create({
@@ -111,6 +111,7 @@ local function MakeMinimapButton()
 			if ns.Player.InCombat() then
 				print(ns.TITLE .. ": can't open the settings in combat.")
 			else
+				ns.App.Close()
 				ns.SettingsPanel.Open()
 			end
 		end),
