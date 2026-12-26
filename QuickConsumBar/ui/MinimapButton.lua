@@ -12,6 +12,11 @@ MinimapButton.GAP = 5 -- the button's middle sits this far outside the minimap's
 MinimapButton.LEVELS_UP = 8 -- frame levels above the minimap, so its border does not cover the button
 
 local HIGHLIGHT = "Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight" -- round
+local BORDER = "Interface\\Minimap\\MiniMap-TrackingBorder" -- the ring fills the top left of the texture
+local BACKGROUND = "Interface\\Minimap\\UI-Minimap-Background"
+local ROUND = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
+local BORDER_SIZE, ICON_SIZE, ICON_LEFT, ICON_TOP = 53, 20, 7, 5 -- for a button of SIZE
+local ART_INSET = 0.13 -- how much of the art, from each side, is its own ring
 local TIPS = { "Left-click: open the list", "Right-click: settings", "Drag: move" }
 
 local function Place(button)
@@ -46,9 +51,25 @@ function MinimapButton.Create(actions)
 	button:SetSize(MinimapButton.SIZE, MinimapButton.SIZE)
 	button:SetFrameStrata("MEDIUM")
 	button:SetFrameLevel(Minimap:GetFrameLevel() + MinimapButton.LEVELS_UP)
+	-- The look of the game's own minimap buttons: a dark disc, the icon, the gold tracking border.
+	button.Back = button:CreateTexture(nil, "BACKGROUND")
+	button.Back:SetSize(ICON_SIZE, ICON_SIZE)
+	button.Back:SetPoint("TOPLEFT", ICON_LEFT, -ICON_TOP)
+	button.Back:SetTexture(BACKGROUND)
 	button.Icon = button:CreateTexture(nil, "ARTWORK")
-	button.Icon:SetAllPoints()
+	button.Icon:SetSize(ICON_SIZE, ICON_SIZE)
+	button.Icon:SetPoint("TOPLEFT", ICON_LEFT, -ICON_TOP)
 	button.Icon:SetTexture(ns.Media.Path("minimap"))
+	-- The art has a gold ring of its own: cut to the picture inside it, round.
+	button.Icon:SetTexCoord(ART_INSET, 1 - ART_INSET, ART_INSET, 1 - ART_INSET)
+	button.IconMask = button:CreateMaskTexture()
+	button.IconMask:SetAllPoints(button.Icon)
+	button.IconMask:SetTexture(ROUND, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+	button.Icon:AddMaskTexture(button.IconMask)
+	button.Border = button:CreateTexture(nil, "OVERLAY")
+	button.Border:SetSize(BORDER_SIZE, BORDER_SIZE)
+	button.Border:SetPoint("TOPLEFT")
+	button.Border:SetTexture(BORDER)
 	button:SetHighlightTexture(HIGHLIGHT, "ADD")
 	button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 	button:RegisterForDrag("LeftButton")
