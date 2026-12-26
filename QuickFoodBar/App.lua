@@ -45,7 +45,11 @@ local function BagEntries()
 	for _, slot in ipairs(slots) do
 		if slot.itemLevel == nil and InCategory(slot) then Wait(slot.itemID) end
 	end
-	return ns.Inventory.Collect(slots, App.category, ns.Player.Level())
+	local subClass = {}
+	for _, slot in ipairs(slots) do subClass[slot.itemID] = slot.subClassID end
+	local entries = ns.Inventory.Collect(slots, App.category, ns.Player.Level())
+	for _, entry in ipairs(entries) do entry.subClassID = subClass[entry.itemID] end
+	return entries
 end
 
 -- Debug option: how many samples one open shows, so the list does not fill the screen.
@@ -81,7 +85,50 @@ local function SampleEntries()
 	return entries
 end
 
+-- Whose buffs to list (Options "buffRole"): the choice, or with "auto" the role of the player's class.
+function App.Role()
+	local choice = ns.Options.Get("buffRole")
+	if choice ~= "auto" then return choice end
+	return ns.Buffs.Role(ns.Player.ClassAndStat())
+end
+
+-- A sample has no subclass: it is food or drink.
+local function Kind(entry, effect, spellID)
+	if entry.subClassID == nil then return ns.Groups.Kind(effect) end
+	return ns.Groups.KindOf(entry.subClassID, effect,
+		{ weapon = ns.Buffs.IsWeapon(spellID), known = #ns.Buffs.Gives(spellID) > 0 })
+end
+
+-- Of all consumables, those worth showing now, missing buffs first (Groups.Sort). Left out: items of
+-- no kind, buffs of another role, and (Options "hideActiveBuffs") what the player's buffs or weapon
+-- enchants already cover. A weapon item gets `targetSlot`, the hand it goes on.
+local function Missing(entries)
+	local auras, weapons = ns.Player.Auras(), ns.Player.Weapons()
+	App.buffKey = ns.Buffs.Signature(auras, weapons)
+	local state, role = ns.Buffs.State(auras), App.Role()
+	local hide, potions = ns.Options.Get("hideActiveBuffs"), ns.Options.Get("potions")
+	local out = {}
+	for _, entry in ipairs(entries) do
+		local kind, spellID, keep = entry.kind, entry.spellID, false
+		if kind == "potion" then
+			keep = potions
+		elseif kind == "weapon" then
+			entry.targetSlot = ns.Buffs.Wanted(spellID, role) and ns.Buffs.WeaponSlot(spellID, weapons, not hide) or nil
+			keep = entry.targetSlot ~= nil
+		elseif kind == "food" or kind == "drink" then
+			keep = not (hide and ns.Buffs.Covered(spellID, state))
+		elseif kind then
+			keep = ns.Buffs.Wanted(spellID, role) and not (hide and ns.Buffs.Covered(spellID, state))
+			entry.unit = "player" -- a scroll goes on the player, not on a friendly target
+		end
+		entry.stay = ns.Groups.BUFF_KINDS[kind] or nil -- the list stays open for the next buff
+		if keep then out[#out + 1] = entry end
+	end
+	return ns.Groups.Sort(out)
+end
+
 function App.Entries()
+	App.category = ns.Options.Get("buffItems") and ns.Categories.CONSUMABLES or ns.Categories.FOOD
 	App.waiting, App.waitingFor = false, {}
 	local entries = ns.Options.Get("debugEffectTexts") and SampleEntries() or BagEntries()
 	local full, dim = ns.Options.Get("fullEffectText"), ns.Options.Get("dimWhenFull")
@@ -105,12 +152,16 @@ function App.Entries()
 		elseif not entry.effectText then
 			texts[id] = text
 		end
-		ns.Effect.Fill(entry, known, full)
-		entry.kind = ns.Groups.Kind(effect)
+		local spellID = not entry.effectText and ns.Items.SpellID(id) or nil
+		ns.Effect.Fill(entry, ns.Buffs.Effect(known, spellID), full)
+		entry.spellID = spellID
+		entry.kind = Kind(entry, effect, spellID)
 		entry.dimWhenFull = dim -- the view greys name and icon while `resource` is full
 	end
-	return entries
+	if not ns.Options.Get("buffItems") then return entries end
+	return Missing(entries)
 end
+
 
 function App.Refresh()
 	App.queued = false
@@ -176,6 +227,14 @@ end
 
 function App.OnBagsChanged()
 	if App.view:IsShown() then RefreshSoon() end
+end
+
+-- The player's buffs or weapon enchants may have changed (UNIT_AURA, UNIT_INVENTORY_CHANGED). Refresh
+-- an open list only when what it reads of them did: these events come often.
+function App.OnBuffsChanged()
+	if not (App.view:IsShown() and ns.Options.Get("buffItems")) then return end
+	if ns.Buffs.Signature(ns.Player.Auras(), ns.Player.Weapons()) == App.buffKey then return end
+	RefreshSoon()
 end
 
 -- Data of `itemID` arrived (GET_ITEM_INFO_RECEIVED). Refresh only an open list that waits for that

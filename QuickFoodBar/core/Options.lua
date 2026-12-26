@@ -19,6 +19,10 @@ Options.DEFAULTS = {
 	blizzlikeVariant = "current", -- Blizzlike look: "current", "dialog", "tooltip" or "actionbar"
 	welcomeDismissed = false, -- true: never show the first-use window, even with no way to open the list
 	debugEffectTexts = false, -- true: the list shows EffectSamples instead of the bags (checks the parser)
+	buffItems = true, -- true: elixirs, scrolls and weapon items are listed too; false: food and drink only
+	potions = true, -- true: potions and bandages are listed too (needs buffItems)
+	hideActiveBuffs = true, -- true: a buff item is left out while its buff, or a stronger one, is on the player
+	buffRole = "auto", -- whose buffs to list: "auto" (by class and talents), "physical", "caster" or "all"
 }
 
 -- Allowed values of the choice options.
@@ -29,6 +33,7 @@ Options.CHOICES = {
 	selectMode = { free = true, slide = true },
 	accentColor = { cyan = true, gold = true, purple = true, custom = true },
 	blizzlikeVariant = { current = true, dialog = true, tooltip = true, actionbar = true },
+	buffRole = { auto = true, physical = true, caster = true, all = true },
 }
 
 -- db: the saved table (nil on first run). Returns it with defaults filled in; a choice option with a

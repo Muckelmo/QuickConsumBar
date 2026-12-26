@@ -48,13 +48,22 @@ SettingsPanel.SELECT_MODES = {
 	{ value = "slide", label = "Slide select", tooltip = "Move the mouse up or down to highlight an item. Click anywhere on screen to use the highlighted item." },
 }
 
+SettingsPanel.BUFF_ROLES = {
+	{ value = "auto", label = "My class", tooltip = "Warriors, rogues and hunters see physical buffs, mages, warlocks and priests caster buffs. Paladins, shamans and druids go by their talents, or see both." },
+	{ value = "physical", label = "Physical", tooltip = "Strength, Agility, Attack Power, sharpening stones and the like, plus what everyone uses (Stamina, armor)." },
+	{ value = "caster", label = "Caster", tooltip = "Intellect, Spirit, spell damage, healing, wizard and mana oils, plus what everyone uses (Stamina, armor)." },
+	{ value = "all", label = "Everything", tooltip = "Every buff item in your bags." },
+}
+
 -- The quick overview (HelpBox): the whole list behaviour, for players who look for it.
 SettingsPanel.HOW_TO = {
 	"Hold your key to open the list. Let go to close it.",
 	"Or put a button on your action bar: Settings > Put on action bar.",
 	"Your best food or drink opens right under your mouse. For a fixed spot instead, set List position on screen in Settings > Advanced.",
 	"Click an item, or press 1-9, to eat or drink it.",
-	"Point at All, Food or Drink to filter. Or scroll the mouse wheel.",
+	"Elixirs, scrolls and weapon stones you still miss come first. Click one and the next moves up; the list stays open.",
+	"A buff you already have, or a stronger one, is left out. So is what your class has no use for.",
+	"Point at a tab (All, Food, Drink, Elixirs ...) to filter. Or scroll the mouse wheel.",
 	"Click the gear for settings.",
 	"Rather tap than hold? Set Key behaviour to Press once.",
 }
@@ -142,6 +151,25 @@ function SettingsPanel.Register(db)
 
 	Settings.RegisterAddOnCategory(mainCategory)
 	SettingsPanel.category = mainCategory
+
+	-- Consumables: what the list shows besides food and drink. Every default works without a visit.
+	local items = Child("Consumables")
+	local buffRow = Checkbox(items, "QuickFoodBar_BuffItems", "buffItems", "Elixirs, scrolls and weapon items",
+		"On: the list also shows elixirs, flasks, scrolls and items for your weapon (sharpening stones, oils), before your food and drink. Off: food and drink only.")
+	local buffRows = {
+		Checkbox(items, "QuickFoodBar_Potions", "potions", "Potions and bandages",
+			"On: potions and bandages are listed too, after the food and drink."),
+		Checkbox(items, "QuickFoodBar_HideActiveBuffs", "hideActiveBuffs", "Leave out buffs I already have",
+			"On: an elixir, scroll or weapon item is left out while its buff, or a stronger buff of the same kind, is on you. So the list shows what is missing. Off: everything in your bags is listed."),
+		Dropdown(items, "QuickFoodBar_BuffRole", "buffRole", "Buffs for", SettingsPanel.BUFF_ROLES,
+			"Which buff items the list shows.\n\nMy class: what your class has a use for.\n\nPhysical, Caster: choose it yourself.\n\nEverything: no filter."),
+	}
+	-- Indented under the first row, and greyed out while it is off.
+	for _, row in ipairs(buffRows) do
+		if buffRow and row and row.SetParentInitializer then
+			row:SetParentInitializer(buffRow, function() return db.buffItems end)
+		end
+	end
 
 	-- Advanced: how the list opens and picks, and text details. Every default works without a visit.
 	local advanced = Child("Advanced")

@@ -53,9 +53,22 @@ local events = CreateFrame("Frame")
 ns.events = events
 local LIST_EVENTS = { "BAG_UPDATE_DELAYED", "GET_ITEM_INFO_RECEIVED" } -- while the list is open
 local WELCOME_EVENTS = { "UPDATE_BINDINGS", "UPDATE_MACROS" } -- while the first-use window is open
+-- The player's buffs and gear, while the list is open: what is already on drops out of the list.
+local LIST_PLAYER_EVENTS = { "UNIT_AURA", "UNIT_INVENTORY_CHANGED" }
 local function Listen(list, on)
 	for _, event in ipairs(list) do
 		if on then events:RegisterEvent(event) else events:UnregisterEvent(event) end
+	end
+end
+local function ListenPlayer(list, on)
+	for _, event in ipairs(list) do
+		if not on then
+			events:UnregisterEvent(event)
+		elseif events.RegisterUnitEvent then
+			events:RegisterUnitEvent(event, "player")
+		else
+			events:RegisterEvent(event)
+		end
 	end
 end
 
@@ -95,6 +108,8 @@ local handlers = {
 	end,
 	BAG_UPDATE_DELAYED = function() ns.App.OnBagsChanged() end,
 	GET_ITEM_INFO_RECEIVED = function(itemID) ns.App.OnItemDataLoaded(itemID) end,
+	UNIT_AURA = function(unit) if unit == "player" then ns.App.OnBuffsChanged() end end,
+	UNIT_INVENTORY_CHANGED = function(unit) if unit == "player" then ns.App.OnBuffsChanged() end end,
 	-- Every loading screen. The first-use check runs after each until it has run once out of combat.
 	PLAYER_ENTERING_WORLD = function()
 		if not welcomeChecked then C_Timer.After(2, Guarded(CheckWelcome)) end
@@ -117,6 +132,7 @@ local handlers = {
 local onDemand = {}
 for _, event in ipairs(LIST_EVENTS) do onDemand[event] = true end
 for _, event in ipairs(WELCOME_EVENTS) do onDemand[event] = true end
+for _, event in ipairs(LIST_PLAYER_EVENTS) do onDemand[event] = true end
 for event in pairs(handlers) do
 	if not onDemand[event] then events:RegisterEvent(event) end
 end
@@ -125,8 +141,14 @@ events:SetScript("OnEvent", function(_, event, ...) handlers[event](...) end)
 
 -- The list's events, from the moment it shows until it is hidden (after its fade-out, if any).
 local listFrame = ns.App.view.frame
-listFrame:HookScript("OnShow", function() Listen(LIST_EVENTS, true) end)
-listFrame:HookScript("OnHide", function() Listen(LIST_EVENTS, false) end)
+listFrame:HookScript("OnShow", function()
+	Listen(LIST_EVENTS, true)
+	ListenPlayer(LIST_PLAYER_EVENTS, true)
+end)
+listFrame:HookScript("OnHide", function()
+	Listen(LIST_EVENTS, false)
+	ListenPlayer(LIST_PLAYER_EVENTS, false)
+end)
 
 -- /qfb dump: print class and subclass of every consumable in the bags.
 -- /qfb export [itemID ...]: tooltip text of the food and drink in the bags, the spot-check items and

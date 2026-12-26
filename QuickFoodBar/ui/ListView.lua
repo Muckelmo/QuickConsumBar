@@ -58,7 +58,12 @@ function ListView.New(onClose, onSettings, name)
 	for k, v in pairs(View) do view[k] = v end
 
 	view.handlers = {
-		OnClick = function() onClose() end, -- used (or, in press mode, a right-click that closes)
+		-- Used (or, in press mode, a right-click that closes). After a buff item the list stays open
+		-- for the next one; the row goes when its buff shows.
+		OnClick = function(row, button)
+			if button ~= "RightButton" and row.entry and row.entry.stay then return end
+			onClose()
+		end,
 		OnEnter = function(row) view:Select(row) end,
 		-- The released row stays lit while the list fades out.
 		OnLeave = function(row)
@@ -73,6 +78,8 @@ function ListView.New(onClose, onSettings, name)
 	pick:SetAllPoints(UIParent)
 	pick:SetAttribute("useOnKeyDown", false)
 	pick:SetScript("PostClick", function(_, button)
+		local lit = view.selected
+		if button ~= "RightButton" and view.mode == "slide" and lit and lit.entry and lit.entry.stay then return end
 		onClose()
 	end)
 	pick:Hide()
@@ -192,16 +199,31 @@ end
 function View:AddTabs(top, left)
 	local m = self.skin.metrics
 	local counts = ns.Groups.Counts(self.entries or {})
-	local x = left
-	for _, tab in ipairs(ns.Groups.TABS) do
+	local gearLeft = left + m.rowWidth - m.gearSize - 2
+	local x, line = left, top
+	self.shownTabs = ns.Groups.Visible(counts)
+	for _, tab in ipairs(self.shownTabs) do
 		local b = self.tabs[tab.key]
-		b:Set(tab.label, counts[tab.key], self.tab == tab.key)
-		self:Put(b, x, top + (m.tabHeight - b:GetHeight()) / 2)
+		b:Set(tab.label, counts[tab.key] or 0, self.tab == tab.key)
+		-- A tab that would run into the gear starts the next line.
+		if x > left and x + b:GetWidth() > gearLeft - m.tabGap then
+			x, line = left, line + m.tabHeight + m.tabGap
+		end
+		self:Put(b, x, line + (m.tabHeight - b:GetHeight()) / 2)
 		x = x + b:GetWidth() + m.tabGap
 	end
 	self.gear:EnableMouse(not self.closing)
-	self:Put(self.gear, left + m.rowWidth - m.gearSize - 2, top + (m.tabHeight - m.gearSize) / 2)
-	return top + m.tabHeight + m.tabsGap
+	self:Put(self.gear, gearLeft, top + (m.tabHeight - m.gearSize) / 2)
+	return line + m.tabHeight + m.tabsGap
+end
+
+-- The open tab still shows (a kind's tab goes with its last entry); else back to All.
+function View:KeepTab()
+	local counts = ns.Groups.Counts(self.entries or {})
+	for _, tab in ipairs(ns.Groups.Visible(counts)) do
+		if tab.key == self.tab then return end
+	end
+	self.tab = "all"
 end
 
 -- Rows and tabs take the mouse only in free mode, and not while the list fades out.
@@ -217,6 +239,8 @@ function View:Layout()
 	end
 	self.used, self.placed = 0, {}
 	self.empty:Hide()
+	self:KeepTab()
+	for _, b in pairs(self.tabs) do b:Hide() end
 
 	local entries = self.entries or {}
 	local m = self.skin.metrics
@@ -305,7 +329,7 @@ end
 
 -- Mouse wheel: up goes left, down goes right, round the ends.
 function View:CycleTab(delta)
-	local tabs = ns.Groups.TABS
+	local tabs = self.shownTabs or ns.Groups.Visible({})
 	for i, tab in ipairs(tabs) do
 		if tab.key == self.tab then
 			self:SetTab(tabs[((i - 1 - delta) % #tabs) + 1].key)
@@ -492,4 +516,5 @@ function View:Select(row)
 		self.pickItem = item
 		self.pick:SetAttribute("item", item)
 	end
+	ns.RowButton.Aim(self.pick, row and row.entry)
 end

@@ -24,6 +24,8 @@
 	<Script file="core\effect\EffectFormat.lua"/>
 	<Script file="core\effect\Effect.lua"/>
 	<Script file="core\effect\EffectSamples.lua"/>
+	<Script file="core\buff\BuffData.lua"/>
+	<Script file="core\buff\Buffs.lua"/>
 	<Script file="core\Options.lua"/>
 	<Script file="core\Guard.lua"/>
 	<Script file="core\SelfTest.lua"/>

@@ -22,7 +22,7 @@ function RowButton.New(parent, name, handlers)
 	row:RegisterForClicks("LeftButtonUp")
 	row:SetAttribute("useOnKeyDown", false) -- act on release: slide off the row to cancel
 	row:SetAttribute("type1", "item")
-	row:SetScript("PostClick", function(self) handlers.OnClick(self) end)
+	row:SetScript("PostClick", function(self, button) handlers.OnClick(self, button) end)
 	row:SetScript("OnEnter", function(self) handlers.OnEnter(self) end)
 	row:SetScript("OnLeave", function(self) handlers.OnLeave(self) end)
 	row.SetEntry = RowButton.SetEntry
@@ -34,7 +34,15 @@ end
 function RowButton.SetEntry(row, entry, key)
 	row.entry = entry
 	row:SetAttribute("item", "item:" .. entry.itemID)
+	RowButton.Aim(row, entry)
 	row:Paint(entry, key)
+end
+
+-- Where a click of secure `button` uses the entry's item: on the weapon in entry.targetSlot (a
+-- sharpening stone) or on entry.unit (a scroll goes on the player). nil entry: nowhere.
+function RowButton.Aim(button, entry)
+	button:SetAttribute("target-slot", entry and entry.targetSlot or nil)
+	button:SetAttribute("unit", entry and entry.unit or nil)
 end
 
 -- rightCloses: also take right-clicks, which use nothing.

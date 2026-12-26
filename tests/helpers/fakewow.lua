@@ -124,11 +124,47 @@ function FakeWoW.Install(world)
 			if not item or item.uncached then return nil end
 			return item.name, "link", 1, item.itemLevel, item.minLevel
 		end,
-		GetItemSpell = function() return nil end,
+		GetItemSpell = function(itemID)
+			local item = items[itemID]
+			if item and item.spellID then return item.name, item.spellID end
+			return nil
+		end,
 		RequestLoadItemDataByID = function(itemID)
 			table.insert(FakeWoW.requested, itemID)
 		end,
 	}
+
+	-- The player's buffs, weapons and class: only in a world that gives them, as on a client without
+	-- these APIs otherwise. auras: { { spellId, points } }; a `secret` one has a secret spell.
+	-- weapons: { [slot] = { itemID, enchantID } }, the items being in `items`.
+	if world.auras then
+		C_UnitAuras = {
+			GetAuraDataByIndex = function(unit, index, filter)
+				assert(unit == "player" and filter == "HELPFUL")
+				local aura = world.auras[index]
+				if not aura then return nil end
+				return { spellId = aura.secret and FakeWoW.Secret(aura.spellId) or aura.spellId, points = aura.points }
+			end,
+		}
+	end
+	if world.weapons then
+		GetInventoryItemID = function(unit, slot)
+			assert(unit == "player")
+			return world.weapons[slot] and world.weapons[slot].itemID or nil
+		end
+		C_PaperDollInfo = {
+			GetTemporaryEnchantmentInfo = function(slot)
+				local enchantID = world.weapons[slot] and world.weapons[slot].enchantID
+				return enchantID and { enchantID = enchantID, remainingTimeMs = 1000 } or nil
+			end,
+		}
+	end
+	if world.class then
+		UnitClass = function(unit)
+			assert(unit == "player")
+			return world.class, world.class
+		end
+	end
 end
 
 function FakeWoW.Uninstall()
@@ -136,6 +172,7 @@ function FakeWoW.Uninstall()
 	C_TooltipInfo, ITEM_SPELL_TRIGGER_ONUSE, InCombatLockdown = nil, nil, nil
 	UnitHealth, UnitHealthMax, UnitPower, UnitPowerMax = nil, nil, nil, nil
 	issecretvalue, Enum, C_CurveUtil, UnitHealthPercent, UnitPowerPercent = nil, nil, nil, nil, nil
+	C_UnitAuras, GetInventoryItemID, C_PaperDollInfo, UnitClass = nil, nil, nil, nil
 end
 
 -- Shared fixture data.

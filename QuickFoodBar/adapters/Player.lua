@@ -57,3 +57,73 @@ function Player.FullColor(resource, normal, full)
 	end
 	return normal
 end
+
+local function Secret(v)
+	return issecretvalue ~= nil and issecretvalue(v)
+end
+
+-- The player's buffs the addon can read: { { spellId, points } } (see Buffs.State). Out of combat the
+-- client shows them all; a buff it keeps secret is left out.
+function Player.Auras()
+	local auras = {}
+	if not (C_UnitAuras and C_UnitAuras.GetAuraDataByIndex) then return auras end
+	for index = 1, 40 do
+		local ok, aura = pcall(C_UnitAuras.GetAuraDataByIndex, "player", index, "HELPFUL")
+		if not ok or aura == nil then break end
+		if not Secret(aura) and not Secret(aura.spellId) and aura.spellId then
+			local points = {}
+			if type(aura.points) == "table" and not Secret(aura.points) then
+				for i, value in ipairs(aura.points) do points[i] = not Secret(value) and value or 0 end
+			end
+			auras[#auras + 1] = { spellId = aura.spellId, points = points }
+		end
+	end
+	return auras
+end
+
+local WEAPON_CLASS = 2 -- Enum.ItemClass.Weapon
+local HANDS = { 16, 17 } -- main hand, off hand
+
+-- The temporary enchant on the weapon in `slot`, or nil.
+local function EnchantID(slot)
+	local read = C_PaperDollInfo and C_PaperDollInfo.GetTemporaryEnchantmentInfo
+	if read then
+		local ok, info = pcall(read, slot)
+		if ok and type(info) == "table" and not Secret(info) and not Secret(info.enchantID) then return info.enchantID end
+		if ok then return nil end
+	end
+	if not GetWeaponEnchantInfo then return nil end
+	local mainHas, _, _, mainID, offHas, _, _, offID = GetWeaponEnchantInfo()
+	if Secret(mainHas) or Secret(offHas) then return nil end
+	if slot == 16 then return mainHas and (mainID or 0) or nil end
+	return offHas and (offID or 0) or nil
+end
+
+-- The weapons in the player's hands: { [slot] = { subClassID, enchantID } } (see Buffs.WeaponSlot). A
+-- hand with a shield, another off-hand item or nothing has no entry.
+function Player.Weapons()
+	local weapons = {}
+	if not GetInventoryItemID then return weapons end
+	for _, slot in ipairs(HANDS) do
+		local itemID = GetInventoryItemID("player", slot)
+		if itemID and not Secret(itemID) then
+			local _, _, _, _, _, classID, subClassID = C_Item.GetItemInfoInstant(itemID)
+			if classID == WEAPON_CLASS then weapons[slot] = { subClassID = subClassID, enchantID = EnchantID(slot) } end
+		end
+	end
+	return weapons
+end
+
+-- The class token ("WARRIOR") and, where the client has specializations, the primary stat of the
+-- player's (see Buffs.Role); nil for what it does not tell.
+function Player.ClassAndStat()
+	if not UnitClass then return nil, nil end
+	local _, class = UnitClass("player")
+	local info = C_SpecializationInfo
+	if not (info and info.GetSpecialization and info.GetSpecializationInfo) then return class, nil end
+	local ok, index = pcall(info.GetSpecialization)
+	if not ok or type(index) ~= "number" or Secret(index) then return class, nil end
+	local okInfo, _, _, _, _, _, primaryStat = pcall(info.GetSpecializationInfo, index)
+	if not okInfo or Secret(primaryStat) or type(primaryStat) ~= "number" then return class, nil end
+	return class, primaryStat
+end

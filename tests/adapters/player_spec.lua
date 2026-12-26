@@ -73,3 +73,54 @@ describe("Player", function()
 		end)
 	end)
 end)
+
+describe("Player buffs and weapons", function()
+	after_each(function() FakeWoW.Uninstall() end)
+
+	local Player = Addon.Load({ "Player" }).Player
+	local SWORD = { name = "Sword", classID = 2, subClassID = 7 }
+	local SHIELD = { name = "Shield", classID = 4, subClassID = 6 }
+
+	it("reads the player's buffs with their amounts", function()
+		FakeWoW.Install({ auras = { { spellId = 1243, points = { 4 } }, { spellId = 673 } } })
+		local auras = Player.Auras()
+		assert.equals(2, #auras)
+		assert.equals(1243, auras[1].spellId)
+		assert.same({ 4 }, auras[1].points)
+		assert.same({}, auras[2].points)
+	end)
+
+	it("leaves out a buff whose spell the client keeps secret", function()
+		FakeWoW.Install({ auras = { { spellId = 1243, secret = true }, { spellId = 673 } } })
+		local auras = Player.Auras()
+		assert.equals(1, #auras)
+		assert.equals(673, auras[1].spellId)
+	end)
+
+	it("reads no buffs on a client without the aura API", function()
+		FakeWoW.Install({})
+		assert.same({}, Player.Auras())
+	end)
+
+	it("reads the weapons in the hands, with their temporary enchant", function()
+		FakeWoW.Install({ items = { [1] = SWORD, [2] = SHIELD }, weapons = { [16] = { itemID = 1, enchantID = 40 }, [17] = { itemID = 1 } } })
+		local weapons = Player.Weapons()
+		assert.equals(7, weapons[16].subClassID)
+		assert.equals(40, weapons[16].enchantID)
+		assert.is_nil(weapons[17].enchantID)
+	end)
+
+	it("has no entry for a hand with a shield or nothing", function()
+		FakeWoW.Install({ items = { [1] = SWORD, [2] = SHIELD }, weapons = { [16] = { itemID = 1 }, [17] = { itemID = 2 } } })
+		assert.is_nil(Player.Weapons()[17])
+		FakeWoW.Install({ items = {}, weapons = {} })
+		assert.same({}, Player.Weapons())
+	end)
+
+	it("gives the class, and no primary stat on a client without specializations", function()
+		FakeWoW.Install({ class = "WARRIOR" })
+		local class, stat = Player.ClassAndStat()
+		assert.equals("WARRIOR", class)
+		assert.is_nil(stat)
+	end)
+end)

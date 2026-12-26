@@ -24,7 +24,12 @@ can stay as they are.
 - Works with English, German and Spanish game clients. French, Portuguese, Russian, Korean and Chinese have
   their own abbreviations too, but are not tested in the game yet.
 - Food or drink that only restores health or mana is greyed out while that is full.
-- Tabs for All, Food and Drink. Point at a tab or scroll the mouse wheel to change.
+- Elixirs, flasks, scrolls and weapon items (sharpening stones, oils) are listed too, before the
+  food. A buff you already have, or a stronger one, is left out, so the list shows what is missing.
+  Click through them: the list stays open until the last one.
+- Only buffs your class has a use for are shown. Potions and bandages come last.
+- Tabs for All, Food and Drink, and one for each other kind in your bags. Point at a tab or scroll
+  the mouse wheel to change.
 - Three styles: Blizzlike (with a few variants), Neutral and Modern.
 
 ## Install

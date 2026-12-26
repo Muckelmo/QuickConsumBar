@@ -12,7 +12,8 @@ local WATER = {
 	name = "Water", icon = 102, classID = 0, subClassID = 5, itemLevel = 15, minLevel = 5,
 	effect = "Restores 436.8 mana over 21 sec.  Must remain seated while drinking.",
 }
-local POTION = { name = "Potion", icon = 103, classID = 0, subClassID = 1, itemLevel = 10, minLevel = 1 }
+local POTION = { name = "Potion", icon = 103, classID = 0, subClassID = 1, itemLevel = 10, minLevel = 1,
+	effect = "Restores 70 to 90 health." }
 local FEAST = { name = "Feast", icon = 104, classID = 0, subClassID = 5, itemLevel = 55, minLevel = 45 }
 
 local function FakeView()
@@ -49,9 +50,16 @@ describe("food list", function()
 		})
 	end)
 
-	it("shows usable food in the bags, one entry per item, highest item level first", function()
+	it("shows usable food in the bags, one entry per item, highest item level first, potions after it", function()
 		ns.App.OnBinding("down")
 		assert.is_true(view.shown)
+		assert.same({ "Water x1", "Bread x25", "Potion x2" }, Names(view.entries))
+		assert.equals("consumables", view.category.key)
+	end)
+
+	it("shows only food and drink when the other consumables are turned off", function()
+		ns.Options.Init({ buffItems = false })
+		ns.App.OnBinding("down")
 		assert.same({ "Water x1", "Bread x25" }, Names(view.entries))
 		assert.equals("food", view.category.key)
 	end)

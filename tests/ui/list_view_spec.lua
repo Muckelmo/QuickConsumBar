@@ -544,3 +544,130 @@ describe("ListView", function()
 		assert.is_true(view.empty:IsOwnShown())
 	end)
 end)
+
+describe("ListView with buff items", function()
+	local ns, view, closed
+	local CONSUMABLES = { key = "consumables", label = "Consumables" }
+
+	local function Entry(itemID, name, kind, fields)
+		local entry = { itemID = itemID, count = 1, name = name, icon = 1, kind = kind, detail = "x" }
+		for k, v in pairs(fields or {}) do entry[k] = v end
+		return entry
+	end
+
+	local ELIXIR = Entry(1, "Elixir", "elixir", { stay = true, unit = "player" })
+	local STONE = Entry(2, "Stone", "weapon", { stay = true, targetSlot = 17 })
+	local BREAD = Entry(3, "Bread", "food")
+
+	before_each(function()
+		FakeUI.Install({ cursor = { 500, 600 } })
+		ns = Addon.Load({ "Options", "Groups", "ListLayout", "Tween",
+			"Chrome", "RowButton", "Skins", "Neutral", "Blizzlike", "Hypermodern", "ListView" })
+		ns.Player = { FullColor = function(_, normal) return normal end }
+		closed = 0
+		ns.Options.Init({})
+		view = ns.ListView.New(function() closed = closed + 1 end, function() end)
+		view:Render({ ELIXIR, STONE, BREAD }, CONSUMABLES)
+	end)
+
+	after_each(function() FakeUI.Uninstall() end)
+
+	local function Row(name)
+		for i = 1, view.used do
+			if view.rows[i].entry.name == name then return view.rows[i] end
+		end
+	end
+
+	it("stays open after a buff item is used, and closes after food", function()
+		view:Show()
+		FakeUI.Run(Row("Elixir"), "PostClick", "LeftButton")
+		assert.equals(0, closed)
+		FakeUI.Run(Row("Bread"), "PostClick", "LeftButton")
+		assert.equals(1, closed)
+	end)
+
+	it("closes on a right-click on a buff item in press mode, which uses nothing", function()
+		ns.Options.db.keyMode = "press"
+		view:Show()
+		FakeUI.Run(Row("Elixir"), "PostClick", "RightButton")
+		assert.equals(1, closed)
+	end)
+
+	it("aims each row: a weapon item at its hand, an elixir at the player, food nowhere", function()
+		assert.equals(17, Row("Stone"):GetAttribute("target-slot"))
+		assert.equals("player", Row("Elixir"):GetAttribute("unit"))
+		assert.is_nil(Row("Bread"):GetAttribute("target-slot"))
+		assert.is_nil(Row("Bread"):GetAttribute("unit"))
+	end)
+
+	it("clears the aim of a row that gets another item", function()
+		view:Render({ BREAD }, CONSUMABLES)
+		assert.is_nil(view.rows[1]:GetAttribute("target-slot"))
+		assert.is_nil(view.rows[1]:GetAttribute("unit"))
+	end)
+
+	it("in slide mode, aims the click-anywhere button like the lit row and stays open after a buff item", function()
+		ns.Options.db.selectMode = "slide"
+		view:Render({ STONE, BREAD }, CONSUMABLES)
+		view:Show()
+		assert.equals("item:2", view.pick:GetAttribute("item"))
+		assert.equals(17, view.pick:GetAttribute("target-slot"))
+		FakeUI.Run(view.pick, "PostClick", "LeftButton")
+		assert.equals(0, closed)
+	end)
+
+	describe("tabs", function()
+		local function TabShown(key) return view.tabs[key]:IsOwnShown() end
+
+		it("show for each kind that has items, and always for All, Food and Drink", function()
+			view:Show()
+			assert.is_true(TabShown("all") and TabShown("food") and TabShown("drink"))
+			assert.is_true(TabShown("elixir") and TabShown("weapon"))
+			assert.is_false(TabShown("buff"))
+			assert.is_false(TabShown("potion"))
+		end)
+
+		it("filter to their kind", function()
+			view:Show()
+			view:SetTab("weapon")
+			assert.equals(1, view.used)
+			assert.equals("Stone", view.rows[1].entry.name)
+		end)
+
+		it("go back to All when the open tab loses its last item", function()
+			view:Show()
+			view:SetTab("weapon")
+			view:Render({ ELIXIR, BREAD }, CONSUMABLES)
+			assert.equals("all", view.tab)
+			assert.equals(2, view.used)
+			assert.is_false(TabShown("weapon"))
+		end)
+
+		it("skip hidden tabs with the mouse wheel", function()
+			view:Show()
+			local seen = {}
+			for _ = 1, 5 do
+				view:CycleTab(-1)
+				seen[#seen + 1] = view.tab
+			end
+			assert.same({ "food", "drink", "elixir", "weapon", "all" }, seen)
+		end)
+
+		it("stay inside the row width: a tab that does not fit starts a new line", function()
+			local all = { ELIXIR, STONE, BREAD, Entry(4, "Water", "drink"), Entry(5, "Scroll", "buff"), Entry(6, "Potion", "potion") }
+			for _, key in ipairs(ns.Skins.ORDER) do
+				ns.Options.db.style = key
+				view:HideNow()
+				view:Render(all, CONSUMABLES)
+				view:Show()
+				local m = view.skin.metrics
+				local leftEdge = view.tabs.all.left
+				for _, tab in ipairs(ns.Groups.TABS) do
+					local b = view.tabs[tab.key]
+					assert.truthy(b.left + b:GetWidth() <= leftEdge + m.rowWidth, key .. ": tab " .. tab.key .. " runs past the rows")
+				end
+				assert.truthy(view.rows[1].top >= view.tabs.potion.top, key .. ": rows over the tabs")
+			end
+		end)
+	end)
+end)

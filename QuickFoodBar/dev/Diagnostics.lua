@@ -737,6 +737,31 @@ SelfTest.Add("anchor", function(t)
 end)
 
 -- Errors the addon reported this session, before the self-test ran.
+-- What the buff rules see in this client: the class and its role, the buffs and weapons read, and
+-- what the list makes of the bags (kind, aim, why an item stays open).
+SelfTest.Add("buffs", function(t)
+	local class, primaryStat = ns.Player.ClassAndStat()
+	local auras, weapons = ns.Player.Auras(), ns.Player.Weapons()
+	local data = { class = class, primaryStat = primaryStat, role = ns.App.Role(), weapons = weapons, auras = {}, entries = {} }
+	t.data = data
+	for _, aura in ipairs(auras) do
+		data.auras[#data.auras + 1] = { spellId = aura.spellId, points = aura.points, known = ns.Buffs.Known(aura.spellId) }
+	end
+	for _, entry in ipairs(ns.App.Entries()) do
+		data.entries[#data.entries + 1] = { itemID = entry.itemID, name = entry.name, kind = entry.kind, spellID = entry.spellID,
+			targetSlot = entry.targetSlot, unit = entry.unit, stay = entry.stay, detail = entry.detail }
+		t:Expect(entry.kind ~= nil, tostring(entry.name) .. " is listed without a kind")
+	end
+	t:Expect(type(class) == "string", "the client gives no class")
+	local state = ns.Buffs.State(auras)
+	for _, entry in ipairs(data.entries) do
+		local buff = ns.Groups.BUFF_KINDS[entry.kind]
+		if buff and ns.Options.Get("hideActiveBuffs") and entry.kind ~= "weapon" then
+			t:Expect(not ns.Buffs.Covered(entry.spellID, state), tostring(entry.name) .. " is listed though its buff is on")
+		end
+	end
+end)
+
 SelfTest.Add("errors", function(t)
 	t.data = { count = #errors }
 	for _, e in ipairs(errors) do t:Fail(e.message) end

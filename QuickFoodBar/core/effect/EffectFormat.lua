@@ -14,6 +14,12 @@ Format.LABELS = {
 		attackPower = "AP", spellDamage = "SP", healingPower = "Heal", critChance = "Crit", hitChance = "Hit",
 		defense = "Def", armor = "Armor", movementSpeed = "Speed", manaRegen = "MP5", healthRegen = "HP5", statHealth = "Health",
 		skill = "", xp = "XP",
+		rangedAttackPower = "RAP", physicalDamage = "Dmg", spellCrit = "Spell crit", spellHit = "Spell hit",
+		maxMana = "Mana", haste = "Haste", dodge = "Dodge", resistAll = "Resist",
+		damageHoly = "Holy", damageFire = "Fire", damageNature = "Nature", damageFrost = "Frost",
+		damageShadow = "Shadow", damageArcane = "Arcane",
+		resistHoly = "Holy res", resistFire = "Fire res", resistNature = "Nature res", resistFrost = "Frost res",
+		resistShadow = "Shadow res", resistArcane = "Arcane res",
 	},
 	long = {
 		health = "health", mana = "mana", energy = "energy", rage = "rage",
@@ -22,6 +28,13 @@ Format.LABELS = {
 		critChance = "critical strike chance", hitChance = "chance to hit", defense = "Defense", armor = "Armor",
 		movementSpeed = "movement speed", manaRegen = "mana per 5 sec", healthRegen = "health per 5 sec",
 		statHealth = "health", skill = " skill", xp = "experience",
+		rangedAttackPower = "Ranged Attack Power", physicalDamage = "Physical damage",
+		spellCrit = "spell critical strike chance", spellHit = "spell hit chance", maxMana = "maximum mana",
+		haste = "haste", dodge = "dodge chance", resistAll = "all resistances",
+		damageHoly = "Holy damage", damageFire = "Fire damage", damageNature = "Nature damage",
+		damageFrost = "Frost damage", damageShadow = "Shadow damage", damageArcane = "Arcane damage",
+		resistHoly = "Holy resistance", resistFire = "Fire resistance", resistNature = "Nature resistance",
+		resistFrost = "Frost resistance", resistShadow = "Shadow resistance", resistArcane = "Arcane resistance",
 	},
 	-- The free words of the effect table (EffectData), which are English: skills, zones, proc actions.
 	names = {

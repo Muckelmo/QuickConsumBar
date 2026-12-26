@@ -11,7 +11,10 @@ local FOOD_AND_DRINK = 5
 
 Categories.FOOD = { key = "food", label = "Food & Drink", classID = CONSUMABLE, subClassID = FOOD_AND_DRINK }
 
-Categories.list = { Categories.FOOD }
+-- Every consumable: no subclass, so all of them match. What the list shows of them is Groups.KindOf's.
+Categories.CONSUMABLES = { key = "consumables", label = "Consumables", classID = CONSUMABLE }
+
+Categories.list = { Categories.FOOD, Categories.CONSUMABLES }
 
 function Categories.Get(key)
 	for _, category in ipairs(Categories.list) do
@@ -20,5 +23,6 @@ function Categories.Get(key)
 end
 
 function Categories.Matches(category, item)
-	return item.classID == category.classID and item.subClassID == category.subClassID
+	return item.classID == category.classID
+		and (category.subClassID == nil or item.subClassID == category.subClassID)
 end
