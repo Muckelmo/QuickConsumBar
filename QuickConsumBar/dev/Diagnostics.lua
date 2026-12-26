@@ -437,7 +437,7 @@ Diagnostics.API = {
 		"C_EventUtils.IsEventValid", "C_Texture.GetAtlasInfo", "C_AddOns.GetAddOnMetadata", "issecretvalue",
 		"EventRegistry", "EditModeManagerFrame", "Screenshot", "GetMouseFoci", "EnumerateFrames",
 		"C_AddOns.GetAddOnInfo", "C_AddOns.GetAddOnEnableState", "C_AddOns.EnableAddOn", "C_AddOns.DisableAddOn",
-		"C_AddOns.IsAddOnLoaded", "C_AddOns.SaveAddOns",
+		"C_AddOns.IsAddOnLoaded", "C_AddOns.SaveAddOns", "Minimap", "Settings.SetOnValueChangedCallback",
 	},
 }
 
@@ -735,6 +735,48 @@ SelfTest.Add("anchor", function(t)
 		top = anchor and anchor.top, bottom = anchor and anchor.bottom, left = anchor and anchor.left,
 		right = anchor and anchor.right }
 	if #slots > 0 then t:Expect(anchor ~= nil, "the macro is on slot " .. slots[1] .. " but no shown button was found") end
+end)
+
+-- The addon's image files: the client gives no texture for a file it cannot find or read.
+SelfTest.Add("media", function(t)
+	local holder = CreateFrame("Frame")
+	holder:Hide()
+	t.data = {}
+	for key in pairs(ns.Media.FILES) do
+		local texture = holder:CreateTexture()
+		texture:SetTexture(ns.Media.Path(key))
+		t.data[key] = { path = ns.Media.Path(key), texture = tostring(texture:GetTexture()) }
+		t:Expect(texture:GetTexture() ~= nil, key .. " does not load: " .. ns.Media.Path(key))
+	end
+end)
+
+-- The minimap button: shown as the options say, on the minimap's edge and on the screen.
+SelfTest.Add("minimap", function(t)
+	local button = ns.MinimapButton.frame
+	t.data = { minimap = Minimap ~= nil, wanted = ns.Options.Get("minimapButton"), angle = ns.Options.Get("minimapAngle") }
+	if not Minimap then return end
+	if not t:Expect(button ~= nil, "there is a minimap but no button") then return end
+	local x, y = button:GetCenter()
+	local centerX, centerY = Minimap:GetCenter()
+	local distance = math.sqrt((x - centerX) ^ 2 + (y - centerY) ^ 2)
+	local scale = button:GetEffectiveScale() / UIParent:GetEffectiveScale()
+	local data = t.data
+	data.shown, data.distance, data.radius = button:IsShown(), distance, Minimap:GetWidth() / 2
+	data.left, data.right, data.top, data.bottom = button:GetLeft() * scale, button:GetRight() * scale, button:GetTop() * scale, button:GetBottom() * scale
+	data.strata, data.level, data.minimapLevel = button:GetFrameStrata(), button:GetFrameLevel(), Minimap:GetFrameLevel()
+	t:Expect(data.shown == data.wanted, "the button is " .. (data.shown and "shown" or "hidden") .. " against the option")
+	t:Expect(distance >= data.radius and distance <= data.radius + button:GetWidth(), "the button is not on the minimap's edge")
+	t:Expect(data.left >= 0 and data.bottom >= 0 and data.right <= UIParent:GetWidth() and data.top <= UIParent:GetHeight(),
+		"the button is partly off screen")
+	-- The settings checkbox: the button follows it at once, both ways.
+	local setting = Settings.GetSetting and Settings.GetSetting("QuickConsumBar_MinimapButton")
+	if setting and setting.SetValue then
+		setting:SetValue(not data.wanted)
+		data.shownAfterToggle = button:IsShown()
+		setting:SetValue(data.wanted)
+		data.shownAfterToggleBack = button:IsShown()
+		t:Expect(data.shownAfterToggle ~= data.wanted and data.shownAfterToggleBack == data.wanted, "the button does not follow the settings checkbox at once")
+	end
 end)
 
 -- What the buff rules see in this client: the class and its role, the buffs and weapons read, and

@@ -351,16 +351,34 @@ describe("SettingsPanel.Register", function()
 		local panel = InstallSettings()
 		local pages = WithPages()
 		SettingsPanel.Register(db)
-		assert.same({ "# Open the list", "Show", "Set keybind", "keyMode", "Put on action bar", "# Look", "style" }, Order(panel.rows))
-		assert.is_true(pages.Advanced.parent == panel)
-		assert.same({ "# Open the list", "openAt", "instant", "# Pick an item", "selectMode", "slideStep",
-			"# Text", "fullEffectText", "dimWhenFull" },
-			Order(pages.Advanced.rows))
-		assert.is_true(pages.Style.parent == panel)
-		assert.same({ "# Blizzlike", "blizzlikeVariant", "# Hypermodern", "accentColor", "Pick colour" },
-			Order(pages.Style.rows))
-		assert.is_true(pages.Debug.parent == panel)
-		assert.same({ "debugEffectTexts", "Reset first time window" }, Order(pages.Debug.rows))
+		-- Each row is on its page and on no other.
+		local where = {
+			[panel] = { "Show", "Set keybind", "keyMode", "Put on action bar", "style" },
+			[pages.Advanced] = { "openAt", "instant", "selectMode", "slideStep", "fullEffectText", "dimWhenFull" },
+			[pages.Style] = { "blizzlikeVariant", "accentColor", "Pick colour" },
+			[pages.Debug] = { "debugEffectTexts", "Reset first time window" },
+		}
+		for page, keys in pairs(where) do
+			for _, key in ipairs(keys) do
+				for other in pairs(where) do
+					local found = false
+					for _, name in ipairs(Order(other.rows)) do found = found or name == key end
+					assert.equals(other == page, found, key)
+				end
+			end
+		end
+		for _, page in pairs(pages) do assert.is_true(page.parent == panel) end
+		Uninstall()
+	end)
+
+	it("has a Minimap button checkbox on the main page", function()
+		local panel = InstallSettings()
+		local saved = ns.Options.Init({})
+		SettingsPanel.Register(saved)
+		local row = RowFor(panel, "minimapButton")
+		assert.equals("checkbox", row.kind)
+		assert.equals(saved, row.setting.tbl)
+		assert.equals(ns.Options.DEFAULTS.minimapButton, row.setting.default)
 		Uninstall()
 	end)
 

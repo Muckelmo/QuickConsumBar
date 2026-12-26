@@ -8,3 +8,6 @@
 - **New:** Your own buff spells are listed too, first of all, while their buff is missing: Blessing of Might, Power Word: Fortitude, Battle Shout and the like.
 - **New:** Only buffs your class has a use for are listed. The first-time window now shows on each character and asks which buffs to list.
 - Everything can be changed in Settings > Consumables.
+- **New:** A button on the minimap. Left-click opens the list, right-click the settings. Drag it round the minimap to move it, or turn it off in the settings.
+- **New:** The quick overview shows the addon's logo.
+- **Fix:** With the list on a fixed spot, the action bar button now opens it there too, not next to the button.

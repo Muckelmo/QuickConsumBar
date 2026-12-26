@@ -18,6 +18,7 @@ ignore:
   - CLAUDE.md
   - README.md
   - screens
+  - logos
   - scripts
   - tests
   - stylua.toml
