@@ -148,6 +148,7 @@ function FakeUI.Run(region, name, ...)
 end
 
 function FakeUI.Install(world)
+	QuickConsumBarCharDB = nil -- each test starts on a character the addon has not seen
 	world = world or {}
 	local frames = {}
 	FakeUI.frames = frames

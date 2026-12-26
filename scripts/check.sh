@@ -16,7 +16,8 @@ if [[ "${1:-}" == "--tested" ]]; then
 	}
 	game="$FOREVER/Interface/AddOns/QuickConsumBar"
 	[[ -d "$game" ]] || no "the addon is not in the game's AddOns folder"
-	diff -rq "$ROOT/QuickConsumBar" "$game" >/dev/null || no "the game's copy differs from QuickConsumBar/"
+	# sync.sh writes the version into the game's TOC: that line may differ.
+	diff -rq -I '^## Version:' "$ROOT/QuickConsumBar" "$game" >/dev/null || no "the game's copy differs from QuickConsumBar/"
 	saved="$("$ROOT/scripts/selftest.sh" --path 2>/dev/null)" && [[ -f "$saved" ]] || no "there is no self-test report"
 	at="$(lua51 "$ROOT/scripts/selftest_report.lua" "$saved" at)"
 	((at > 0)) || no "there is no self-test report"

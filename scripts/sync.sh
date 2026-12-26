@@ -17,7 +17,11 @@ sync() {
 	else
 		rm -rf "$DEST" && cp -R "$SRC" "$DEST"
 	fi
-	echo "synced $(date +%T)"
+	# The packager puts the version in a release; a synced copy says which commit it is.
+	local version
+	version="$(git -C "$ROOT" describe --tags --always --dirty 2>/dev/null || echo dev)"
+	sed -i "s/@project-version@/${version#v}/" "${DEST}QuickConsumBar.toc"
+	echo "synced $(date +%T) (${version#v})"
 }
 
 sync

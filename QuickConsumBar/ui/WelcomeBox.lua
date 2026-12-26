@@ -1,25 +1,26 @@
--- First-use window: shown at login while the list has no way to open (no key, no action bar macro),
--- unless the player ticked "Don't show this again". Two buttons do the setup; each shows when its
--- part is done, and the window stays open until Okay (or Escape), so the player can do both. Three
--- style buttons pick the list's look, shown in a preview with sample items under the window.
+-- First-use window: shown at login on each character until it was closed there with a way to open
+-- the list (a key or the action bar macro), unless the player ticked "Don't show this again". Two
+-- buttons do the setup; each shows when its part is done, and the window stays open until Okay (or
+-- Escape), so the player can do both. Three style buttons pick the list's look, shown in a preview
+-- with sample items under the window; four more pick whose buffs this character's list shows.
 local _, ns = ...
 
 local WelcomeBox = {}
 ns.WelcomeBox = WelcomeBox
 
-local WIDTH, HEIGHT = 340, 230
+local WIDTH, HEIGHT = 340, 336
 local DONE, NOT_DONE = { 0.3, 1, 0.3 }, { 0.6, 0.6, 0.6 }
 local PREVIEW_GAP = 12
 local PREVIEW_CATEGORY = { key = "food", label = "Food & Drink" }
 
 -- actions: { SetKey(), PutOnActionBar(), Dismiss(), Key() -> key or nil, HasMacro() -> bool,
---   Style() -> style, SetStyle(style), CanPreview() -> bool (false in combat) }
--- Dismiss: the box was closed with the box ticked.
+--   Style() -> style, SetStyle(style), Role() -> buff role, SetRole(role), CanPreview() -> bool
+--   (false in combat) }. Dismiss: the box was closed with the box ticked.
 local function Create(actions)
 	local f = CreateFrame("Frame", "QuickConsumBarWelcome", UIParent, "BasicFrameTemplateWithInset")
 	f.actions = actions
 	f:SetSize(WIDTH, HEIGHT)
-	f:SetPoint("CENTER", 0, 160)
+	f:SetPoint("CENTER", 0, 190)
 	f:SetFrameStrata("DIALOG")
 	f:SetMovable(true)
 	f:EnableMouse(true)
@@ -33,7 +34,7 @@ local function Create(actions)
 	f.Text = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 	f.Text:SetPoint("TOP", 0, -36)
 	f.Text:SetWidth(WIDTH - 40)
-	f.Text:SetText(ns.TITLE .. " needs a way to open.\nSet a key, or put its button on an action bar.")
+
 
 	local function Button(label, width, x, y, onClick)
 		local b = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
@@ -79,12 +80,29 @@ local function Create(actions)
 		f.Styles[i] = b
 	end
 
+	f.RoleLabel = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+	f.RoleLabel:SetPoint("TOP", 0, -184)
+	f.RoleLabel:SetText("Buffs for this character")
+	f.Roles = {}
+	for i, role in ipairs(ns.SettingsPanel.BUFF_ROLES) do
+		local b = Button(role.label, 76, (i - 2.5) * 78, -202, function()
+			actions.SetRole(role.value)
+			WelcomeBox.Refresh()
+		end)
+		b.value = role.value
+		f.Roles[i] = b
+	end
+	f.RoleText = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+	f.RoleText:SetPoint("TOP", 0, -234)
+	f.RoleText:SetWidth(WIDTH - 40)
+	f.RoleText:SetText("Only buff items that fit are listed: elixirs, scrolls and weapon items your character has a use for, and only while their buff is missing. You can change all of this in Options > AddOns > " .. ns.TITLE .. ".")
+
 	f.DontShow = CreateFrame("CheckButton", nil, f, "UICheckButtonTemplate")
 	f.DontShow:SetSize(24, 24)
 	f.DontShow:SetPoint("BOTTOMLEFT", 14, 10)
 	f.DontShow.Label = f:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 	f.DontShow.Label:SetPoint("LEFT", f.DontShow, "RIGHT", 2, 0)
-	f.DontShow.Label:SetText("Don't show this again, even without a key")
+	f.DontShow.Label:SetText("Don't show this again on this character")
 
 	f.Okay = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
 	f.Okay:SetSize(80, 24)
@@ -145,9 +163,15 @@ function WelcomeBox.Refresh()
 	end
 	Mark(f.SetKey.Status, key ~= nil, key and ("Key: " .. key) or "No key yet")
 	Mark(f.ActionBar.Status, a.HasMacro(), a.HasMacro() and "Button made" or "No button yet")
-	local style = a.Style()
+	local ready = key ~= nil or a.HasMacro()
+	f.Text:SetText(ready and (ns.TITLE .. " is set up for your account.\nCheck the key, the look and the buffs for this character.")
+		or (ns.TITLE .. " needs a way to open.\nSet a key, or put its button on an action bar."))
+	local style, role = a.Style(), a.Role()
 	for _, b in ipairs(f.Styles) do
 		if b.value == style then b:LockHighlight() else b:UnlockHighlight() end
+	end
+	for _, b in ipairs(f.Roles) do
+		if b.value == role then b:LockHighlight() else b:UnlockHighlight() end
 	end
 	ShowPreview(f)
 end

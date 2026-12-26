@@ -18,6 +18,7 @@ Options.DEFAULTS = {
 	accentCustom = "4DCCFF", -- custom accent as a colour code (RRGGBB)
 	blizzlikeVariant = "current", -- Blizzlike look: "current", "dialog", "tooltip" or "actionbar"
 	welcomeDismissed = false, -- true: never show the first-use window, even with no way to open the list
+	welcomeSeen = false, -- true: the first-use window was closed on this character with a way to open the list
 	debugEffectTexts = false, -- true: the list shows EffectSamples instead of the bags (checks the parser)
 	buffItems = true, -- true: elixirs, scrolls and weapon items are listed too; false: food and drink only
 	potions = true, -- true: potions and bandages are listed too (needs buffItems)
@@ -36,22 +37,49 @@ Options.CHOICES = {
 	buffRole = { auto = true, physical = true, caster = true, all = true },
 }
 
+-- Options each character has its own value of: the first-use window, and whose buffs to list.
+Options.CHARACTER = { welcomeDismissed = true, welcomeSeen = true, buffRole = true }
+
+local function Allowed(key, value)
+	local choices = Options.CHOICES[key]
+	return value ~= nil and not (choices and not choices[value])
+end
+
 -- db: the saved table (nil on first run). Returns it with defaults filled in; a choice option with a
--- value it no longer allows goes back to its default.
-function Options.Init(db)
+-- value it no longer allows goes back to its default. character (optional): the character's saved
+-- table; it gets the Options.CHARACTER keys, a new character starting from the account's values.
+function Options.Init(db, character)
 	db = db or {}
 	for key, value in pairs(Options.DEFAULTS) do
-		local choices = Options.CHOICES[key]
-		if db[key] == nil or (choices and not choices[db[key]]) then db[key] = value end
+		if not Allowed(key, db[key]) then db[key] = value end
 	end
-	Options.db = db
+	if character then
+		for key in pairs(Options.CHARACTER) do
+			if not Allowed(key, character[key]) then character[key] = db[key] end
+		end
+	end
+	Options.db, Options.character = db, character or db
 	return db
 end
 
--- Back to a fresh install: every saved value goes, then the defaults are filled in. Changes `db` in
--- place, so whoever holds it (the Settings page) sees the change.
+-- The saved table that holds `key`: the character's for Options.CHARACTER keys, else the account's.
+function Options.Table(key)
+	return Options.CHARACTER[key] and Options.character or Options.db
+end
+
+function Options.Set(key, value)
+	Options.Table(key)[key] = value
+end
+
+-- Back to a fresh install: every saved value goes, the character's too, then the defaults are filled
+-- in. Changes the tables in place, so whoever holds them (the Settings page) sees the change.
 function Options.Reset(db)
+	local character = Options.character
 	for key in pairs(db) do db[key] = nil end
+	if character and character ~= db then
+		for key in pairs(character) do character[key] = nil end
+		return Options.Init(db, character)
+	end
 	return Options.Init(db)
 end
 
@@ -85,7 +113,7 @@ function Options.Accent()
 end
 
 function Options.Get(key)
-	local db = Options.db
+	local db = Options.CHARACTER[key] and Options.character or Options.db
 	if db and db[key] ~= nil then return db[key] end
 	return Options.DEFAULTS[key]
 end

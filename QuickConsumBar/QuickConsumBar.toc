@@ -3,6 +3,8 @@
 ## Notes: Missing buffs, food and drink from your bags, one key away. Based on QuickFoodBar by Marten Elfving.
 ## Author: Muckelmo, Marten Elfving
 ## Version: @project-version@
+## IconTexture: 134842
+## SavedVariablesPerCharacter: QuickConsumBarCharDB
 #@debug@
 ## SavedVariables: QuickConsumBarDB, QuickConsumBarSelfTest
 #@end-debug@

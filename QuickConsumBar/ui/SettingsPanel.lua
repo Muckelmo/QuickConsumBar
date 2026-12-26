@@ -91,8 +91,12 @@ function SettingsPanel.Register(db)
 	local mainCategory, mainLayout = Settings.RegisterVerticalLayoutCategory(ns.TITLE)
 	local main = { category = mainCategory, layout = mainLayout }
 	local settings = {} -- every registered setting, to show the defaults after a reset
+	-- The saved table of `key`: the character's own for the options each character has.
+	local function Saved(key)
+		return ns.Options.CHARACTER[key] and ns.Options.character or db
+	end
 	local function Register(category, variable, key, varType, name)
-		local setting = Settings.RegisterAddOnSetting(category, variable, key, db, varType, name, ns.Options.DEFAULTS[key])
+		local setting = Settings.RegisterAddOnSetting(category, variable, key, Saved(key), varType, name, ns.Options.DEFAULTS[key])
 		settings[#settings + 1] = { setting = setting, key = key }
 		return setting
 	end
@@ -162,7 +166,7 @@ function SettingsPanel.Register(db)
 		Checkbox(items, "QuickConsumBar_HideActiveBuffs", "hideActiveBuffs", "Leave out buffs I already have",
 			"On: an elixir, scroll or weapon item is left out while its buff, or a stronger buff of the same kind, is on you. So the list shows what is missing. Off: everything in your bags is listed."),
 		Dropdown(items, "QuickConsumBar_BuffRole", "buffRole", "Buffs for", SettingsPanel.BUFF_ROLES,
-			"Which buff items the list shows.\n\nMy class: what your class has a use for.\n\nPhysical, Caster: choose it yourself.\n\nEverything: no filter."),
+			"Which buff items the list shows. Each character has its own choice.\n\nMy class: what your class has a use for.\n\nPhysical, Caster: choose it yourself.\n\nEverything: no filter."),
 	}
 	-- Indented under the first row, and greyed out while it is off.
 	for _, row in ipairs(buffRows) do
@@ -253,7 +257,7 @@ function SettingsPanel.Register(db)
 			ns.Options.Reset(db)
 			-- Also through the settings, so the Settings system saves the defaults before the reload.
 			for _, s in ipairs(settings) do
-				if s.setting.SetValue then s.setting:SetValue(db[s.key]) end
+				if s.setting.SetValue then s.setting:SetValue(Saved(s.key)[s.key]) end
 			end
 			-- Reload, so the addon starts as on a fresh install (the first-use window shows again).
 			if ReloadUI then ReloadUI() end

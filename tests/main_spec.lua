@@ -99,10 +99,39 @@ describe("Main wiring", function()
 			assert.is_true(Shown())
 		end)
 
-		it("does not show when a key or the macro exists", function()
+		it("shows on a character's first login though the account has a key, and not again once closed there", function()
 			key = "F"
 			FakeUI.Fire("PLAYER_ENTERING_WORLD")
+			assert.is_true(Shown())
+			FakeUI.Run(QuickConsumBarWelcome.Okay, "OnClick")
+			assert.is_true(ns.Options.Get("welcomeSeen"))
+		end)
+
+		it("does not show on a character that closed it with a key or the macro set", function()
+			key = "F"
+			QuickConsumBarCharDB.welcomeSeen = true
+			FakeUI.Fire("PLAYER_ENTERING_WORLD")
 			assert.is_false(Shown())
+		end)
+
+		it("shows again on a character that closed it without a way to open the list", function()
+			FakeUI.Fire("PLAYER_ENTERING_WORLD")
+			FakeUI.Run(QuickConsumBarWelcome.Okay, "OnClick")
+			assert.is_false(ns.Options.Get("welcomeSeen"))
+		end)
+
+		it("asks whose buffs to list, for this character only", function()
+			FakeUI.Fire("PLAYER_ENTERING_WORLD")
+			for _, b in ipairs(QuickConsumBarWelcome.Roles) do
+				FakeUI.Run(b, "OnClick")
+				assert.equals(b.value, QuickConsumBarCharDB.buffRole)
+				assert.equals(b.value, ns.Options.Get("buffRole"))
+				assert.is_true(b.highlightLocked)
+				for _, other in ipairs(QuickConsumBarWelcome.Roles) do
+					if other ~= b then assert.is_false(other.highlightLocked) end
+				end
+			end
+			assert.equals(ns.Options.DEFAULTS.buffRole, QuickConsumBarDB.buffRole)
 		end)
 
 		it("stays open once a key and the button are set, showing both, until Okay", function()
@@ -171,11 +200,12 @@ describe("Main wiring", function()
 			FakeUI.Fire("PLAYER_ENTERING_WORLD")
 			QuickConsumBarWelcome.DontShow:SetChecked(true)
 			QuickConsumBarWelcome:Hide()
-			assert.is_true(QuickConsumBarDB.welcomeDismissed)
+			assert.is_true(QuickConsumBarCharDB.welcomeDismissed)
+			assert.is_false(QuickConsumBarDB.welcomeDismissed) -- the other characters still get the window
 		end)
 
 		it("does not show after Don't show this again", function()
-			QuickConsumBarDB.welcomeDismissed = true
+			QuickConsumBarCharDB.welcomeDismissed = true
 			FakeUI.Fire("PLAYER_ENTERING_WORLD")
 			assert.is_false(Shown())
 		end)

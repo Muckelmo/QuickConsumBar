@@ -73,12 +73,15 @@ local function ListenPlayer(list, on)
 end
 
 -- First-use window: once per login, out of combat, a moment after login (bindings are loaded by
--- then), while the list has no key and no macro and the player did not turn it off.
+-- then). On each character until it was closed there with a way to open the list (a key or the
+-- macro, which the account shares), unless the player turned it off for that character.
 local welcomeChecked = false
 local welcomeActions = {
 	SetKey = function() ns.SettingsPanel.OpenKeybindings() end,
 	PutOnActionBar = function() ns.SettingsPanel.PickUpActionButton() end,
-	Dismiss = function() ns.Options.db.welcomeDismissed = true end,
+	Dismiss = function() ns.Options.Set("welcomeDismissed", true) end,
+	Role = function() return ns.Options.Get("buffRole") end,
+	SetRole = function(role) ns.Options.Set("buffRole", role) end,
 	Key = function() return ns.Setup.Key() end,
 	HasMacro = function() return ns.Setup.HasMacro() end,
 	Style = function() return ns.Options.Get("style") end,
@@ -88,11 +91,14 @@ local welcomeActions = {
 local function CheckWelcome()
 	if welcomeChecked or ns.Options.Get("welcomeDismissed") or ns.Player.InCombat() then return end
 	welcomeChecked = true
-	if ns.Setup.HasWayToOpen() then return end
+	if ns.Options.Get("welcomeSeen") and ns.Setup.HasWayToOpen() then return end
 	ns.WelcomeBox.Show(welcomeActions)
 	-- Show in the window what is done; it stays open until Okay, so the player can set up both.
 	Listen(WELCOME_EVENTS, true)
-	ns.WelcomeBox.frame:HookScript("OnHide", function() Listen(WELCOME_EVENTS, false) end)
+	ns.WelcomeBox.frame:HookScript("OnHide", function()
+		Listen(WELCOME_EVENTS, false)
+		if ns.Setup.HasWayToOpen() then ns.Options.Set("welcomeSeen", true) end
+	end)
 end
 
 -- The action buttons are found once after login, in small steps, so the first press is quick.
@@ -101,7 +107,8 @@ local warmed = false
 local handlers = {
 	-- Saved variables and Bindings.xml are loaded by now.
 	PLAYER_LOGIN = function()
-		QuickConsumBarDB = ns.Options.Init(QuickConsumBarDB)
+		QuickConsumBarCharDB = QuickConsumBarCharDB or {}
+		QuickConsumBarDB = ns.Options.Init(QuickConsumBarDB, QuickConsumBarCharDB)
 		if ns.Diagnostics then QuickConsumBarSelfTest = ns.Diagnostics.Init(QuickConsumBarSelfTest) end
 		ns.SettingsPanel.Register(QuickConsumBarDB)
 		ns.EditModeAnchor.Register()
