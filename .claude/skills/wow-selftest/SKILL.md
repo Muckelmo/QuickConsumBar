@@ -76,6 +76,8 @@ on one of its bars, set up by the player once.
 | texts   | the reference items' tooltip lines, Use text and spell description, and the client strings, in the client's language | an item or its spell is still loading (run it again) |
 | table   | how the reference items' and bag food's texts compare with the effect table: exact, changed, without XP, stale, unknown, or parsed differently | a text is stale, unknown or parsed differently (harvest the English texts again) |
 | anchor  | the action slots that hold the macro, and the button the list opens by, with its edges | the macro is on a slot but no shown button was found |
+| media   | per image file of the addon: its path and the texture the client gives | an image does not load (a new file needs a client restart) |
+| minimap | the minimap button: shown, distance from the minimap's middle, edges, strata | it is shown against the option, off the minimap's edge or partly off screen |
 | errors  | errors the addon reported in this session                         | any error was reported                        |
 
 The `effects` tooltip lines are the real client texts. They are the source for parser fixtures.

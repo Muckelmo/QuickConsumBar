@@ -220,16 +220,20 @@ function App.Open(opts)
 	App.view:Show(opts)
 end
 
--- The action bar button (macro "/qcb toggle"): open next to the button, or close. It always stays
--- open until closed, as with Key behaviour Press once: a slot cannot tell press from release.
-function App.Toggle()
+-- A button that opens the list next to itself, or closes it: the minimap button with its `anchor`
+-- (see ActionBar.AnchorFor), or without one the action bar button (macro "/qcb toggle"). The list
+-- stays open until closed, as with Key behaviour Press once: a slot cannot tell press from release.
+function App.Toggle(anchor)
 	if App.view:IsShown() then
 		App.Close()
-	else
-		-- Without its button (an error in another addon's frame), the list still opens, by the cursor.
-		local ok, anchor = pcall(ns.ActionBar.Anchor)
-		App.Open({ anchor = ok and anchor or nil, press = true })
+		return
 	end
+	if not anchor then
+		-- Without its button (an error in another addon's frame), the list still opens, by the cursor.
+		local ok, found = pcall(ns.ActionBar.Anchor)
+		anchor = ok and found or nil
+	end
+	App.Open({ anchor = anchor, press = true })
 end
 
 function App.Close()

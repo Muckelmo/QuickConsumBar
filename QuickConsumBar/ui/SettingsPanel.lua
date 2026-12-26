@@ -59,6 +59,7 @@ SettingsPanel.BUFF_ROLES = {
 SettingsPanel.HOW_TO = {
 	"Hold your key to open the list. Let go to close it.",
 	"Or put a button on your action bar: Settings > Put on action bar.",
+	"Or click the button on your minimap. Right-click it for the settings.",
 	"Your best food or drink opens right under your mouse. For a fixed spot instead, set List position on screen in Settings > Advanced.",
 	"Click an item, or press 1-9, to eat or drink it.",
 	"Your own buff spells, elixirs, scrolls and weapon stones you still miss come first. Click one and the next moves up; the list stays open.",
@@ -149,6 +150,11 @@ function SettingsPanel.Register(db)
 		"Hold: the list shows while you hold the key.\n\nPress once: a press opens the list and it stays open; a click outside the list (it still reaches the world), a right-click on a row, Escape or the key again closes it. Left-click on a row uses it in both.")
 	Button(main, "Action bar button", "Put on action bar", PickUpActionButton,
 		"Puts a QuickConsumBar macro on your cursor: drop it on an action bar slot. Pressing the slot opens the list next to it (or at your fixed spot, if you set one); pressing it again closes it. Uses one account macro slot.")
+	Checkbox(main, "QuickConsumBar_MinimapButton", "minimapButton", "Minimap button",
+		"On: a button on the minimap opens the list (left-click) or these settings (right-click). Drag it to move it round the minimap.")
+	if Settings.SetOnValueChangedCallback then
+		Settings.SetOnValueChangedCallback("QuickConsumBar_MinimapButton", function() ns.MinimapButton.Refresh() end)
+	end
 	Header(main, "Look")
 	Dropdown(main, "QuickConsumBar_Style", "style", "Style", SettingsPanel.STYLES,
 		"Blizzlike: one Blizzard panel, like the game's own windows.\n\nNeutral: separate dark brown rows with gold.\n\nHypermodern: floating slim rows with effect chips and a cyan accent.\n\nShows the next time the list opens.")

@@ -24,6 +24,8 @@ Options.DEFAULTS = {
 	potions = true, -- true: potions and bandages are listed too (needs buffItems)
 	classSpells = true, -- true: the player's own buff spells are listed too, while their buff is missing (needs buffItems)
 	hideActiveBuffs = true, -- true: a buff item is left out while its buff, or a stronger one, is on the player
+	minimapButton = true, -- true: the button on the minimap shows
+	minimapAngle = 215, -- where it sits: degrees round the minimap, 0 at its right, counter-clockwise
 	buffRole = "auto", -- whose buffs to list: "auto" (by class and talents), "physical", "caster" or "all"
 }
 

@@ -2,6 +2,7 @@
 -- Records what the code asks for (points, shown state, attributes, colours) so tests can read it back.
 --
 -- FakeUI.Install({ cursor = { 500, 600 }, time = 0 })
+-- FakeUI.Install({ minimap = { 1700, 900, 200 } })   -- a Minimap frame: its centre and its width
 -- FakeUI.Fire(event, ...)   -- send an event to every frame that registered it
 -- FakeUI.SetTime(t)         -- move GetTime()
 -- FakeUI.bindings            -- override key bindings: key -> button name
@@ -55,6 +56,8 @@ function Region:GetEffectiveScale() return 1 end
 
 -- Textures
 function Region:SetTexture(t) self.texture = t end
+function Region:GetTexture() return self.texture end
+function Region:SetHighlightTexture(t) self.highlight = t end
 function Region:SetColorTexture(...) self.colorTexture = { ... } end
 function Region:SetGradient(orientation, from, to) self.gradient = { orientation, from, to } end
 function Region:SetTexCoord(...) end
@@ -134,8 +137,17 @@ function Region:GetCenter()
 	if self == UIParent then return self.width / 2, self.height / 2 end
 	local p = self.points[1]
 	if p and p.point == "CENTER" and p.relativePoint == "BOTTOMLEFT" then return p.x, p.y end
+	if p and p.point == "CENTER" and p.relativePoint == "CENTER" and p.relativeTo and p.relativeTo ~= UIParent then
+		local x, y = p.relativeTo:GetCenter()
+		if x then return x + p.x, y + p.y end
+	end
 	if p and p.point == "CENTER" then return UIParent.width / 2 + p.x, UIParent.height / 2 + p.y end
 end
+-- Edges, for a region whose centre is known.
+function Region:GetLeft() local x = self:GetCenter(); return x and x - self.width / 2 end
+function Region:GetRight() local x = self:GetCenter(); return x and x + self.width / 2 end
+function Region:GetTop() local _, y = self:GetCenter(); return y and y + self.height / 2 end
+function Region:GetBottom() local _, y = self:GetCenter(); return y and y - self.height / 2 end
 function Region:SetVertexColor(...) self.vertexColor = { ... } end
 function Region:LockHighlight() self.highlightLocked = true end
 function Region:UnlockHighlight() self.highlightLocked = false end
@@ -164,6 +176,11 @@ function FakeUI.Install(world)
 	end
 	UIParent = New("Frame")
 	UIParent.width, UIParent.height = world.screen and world.screen[1] or 1920, world.screen and world.screen[2] or 1080
+	if world.minimap then
+		Minimap = New("Frame", UIParent)
+		Minimap.name, Minimap.center = "Minimap", { world.minimap[1], world.minimap[2] }
+		Minimap.width, Minimap.height = world.minimap[3], world.minimap[3]
+	end
 	-- The client's walk over all frames: nil gives the first, a frame the one made after it.
 	EnumerateFrames = function(after)
 		if after == nil then return frames[1] end
@@ -214,7 +231,7 @@ end
 function FakeUI.Uninstall()
 	CreateFrame, UIParent, CreateColor, GetCursorPosition, GetTime, EnumerateFrames = nil, nil, nil, nil, nil, nil
 	geterrorhandler, SlashCmdList, UISpecialFrames, GetBuildInfo, C_Timer = nil, nil, nil, nil, nil
-	SetOverrideBindingClick, ClearOverrideBindings = nil, nil
+	SetOverrideBindingClick, ClearOverrideBindings, Minimap = nil, nil, nil
 	print = _G.realprint or print
 end
 

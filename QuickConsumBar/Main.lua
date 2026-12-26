@@ -101,6 +101,23 @@ local function CheckWelcome()
 	end)
 end
 
+-- The minimap button: a left-click opens the list beside the minimap or closes it, a right-click
+-- opens the settings.
+local function MakeMinimapButton()
+	local button
+	button = ns.MinimapButton.Create({
+		OnLeft = Guarded(function() ns.App.Toggle(ns.ActionBar.AnchorFor(button, Minimap)) end),
+		OnRight = Guarded(function()
+			if ns.Player.InCombat() then
+				print(ns.TITLE .. ": can't open the settings in combat.")
+			else
+				ns.SettingsPanel.Open()
+			end
+		end),
+	})
+	if button then ns.App.view:AddToggle(button) end
+end
+
 -- The action buttons are found once after login, in small steps, so the first press is quick.
 local warmed = false
 
@@ -112,6 +129,7 @@ local handlers = {
 		if ns.Diagnostics then QuickConsumBarSelfTest = ns.Diagnostics.Init(QuickConsumBarSelfTest) end
 		ns.SettingsPanel.Register(QuickConsumBarDB)
 		ns.EditModeAnchor.Register()
+		MakeMinimapButton()
 	end,
 	BAG_UPDATE_DELAYED = function() ns.App.OnBagsChanged() end,
 	GET_ITEM_INFO_RECEIVED = function(itemID) ns.App.OnItemDataLoaded(itemID) end,

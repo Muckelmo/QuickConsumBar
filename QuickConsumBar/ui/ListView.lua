@@ -119,6 +119,7 @@ function ListView.New(onClose, onSettings, name)
 	-- Press + free mode: a mouse press outside the list closes it (the click goes on to the world).
 	view.watchClicks = C_EventUtils and C_EventUtils.IsEventValid and C_EventUtils.IsEventValid("GLOBAL_MOUSE_DOWN") or false
 	view.onClose = onClose
+	view.toggles = {}
 	frame:SetScript("OnEvent", function(_, event) if event == "GLOBAL_MOUSE_DOWN" then view:OnMouseDownAnywhere() end end)
 
 	frame:SetScript("OnUpdate", function() view:OnUpdate() end)
@@ -467,9 +468,18 @@ end
 -- gaps between them all count as the list).
 function View:OnMouseDownAnywhere()
 	if not self:IsShown() or self.frame:IsMouseOver() then return end
-	-- A click on the action bar button that opened the list is its toggle: let the macro close it.
+	-- A click on the button that opened the list is its toggle: let that click close it.
 	if self.anchor and self.anchor.frame and self.anchor.frame:IsMouseOver() then return end
+	for _, frame in ipairs(self.toggles) do
+		if frame:IsMouseOver() then return end
+	end
 	self.onClose()
+end
+
+-- `frame` toggles the list on a click, however the list was opened: a mouse press on it does not
+-- close the list, its click does.
+function View:AddToggle(frame)
+	self.toggles[#self.toggles + 1] = frame
 end
 
 function View:IsShown()

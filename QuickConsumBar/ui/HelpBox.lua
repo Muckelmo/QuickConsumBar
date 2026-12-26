@@ -7,6 +7,9 @@ local HelpBox = {}
 ns.HelpBox = HelpBox
 
 local WIDTH = 320
+local TEXT_TOP = 34 -- below the title bar
+HelpBox.LOGO_SIZE = 96
+HelpBox.LOGO_GAP = 8 -- under the logo
 
 local function Create()
 	local f = CreateFrame("Frame", "QuickConsumBarHelp", UIParent, "BasicFrameTemplateWithInset")
@@ -20,8 +23,12 @@ local function Create()
 	f.Title = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 	f.Title:SetPoint("TOP", 0, -5)
 	f.Title:SetText(ns.TITLE .. ": quick overview")
+	f.Logo = f:CreateTexture(nil, "ARTWORK")
+	f.Logo:SetSize(HelpBox.LOGO_SIZE, HelpBox.LOGO_SIZE)
+	f.Logo:SetPoint("TOP", 0, -TEXT_TOP)
+	f.Logo:SetTexture(ns.Media.Path("logo"))
 	f.Text = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-	f.Text:SetPoint("TOPLEFT", 16, -34)
+	f.Text:SetPoint("TOPLEFT", 16, -(TEXT_TOP + HelpBox.LOGO_SIZE + HelpBox.LOGO_GAP))
 	f.Text:SetWidth(WIDTH - 32)
 	f.Text:SetJustifyH("LEFT")
 	f.Text:SetWordWrap(true)
@@ -36,7 +43,7 @@ function HelpBox.Show(lines)
 	local text = {}
 	for i, line in ipairs(lines) do text[i] = "• " .. line end
 	f.Text:SetText(table.concat(text, "\n\n"))
-	f:SetHeight(f.Text:GetStringHeight() + 52)
+	f:SetHeight(f.Text:GetStringHeight() + TEXT_TOP + HelpBox.LOGO_SIZE + HelpBox.LOGO_GAP + 18)
 	f:ClearAllPoints()
 	if SettingsPanel and SettingsPanel:IsShown() then
 		f:SetPoint("TOPLEFT", SettingsPanel, "TOPRIGHT", 4, 0)

@@ -122,15 +122,22 @@ local function Edges(frame)
 	return frame:GetLeft() * k, frame:GetRight() * k, frame:GetTop() * k, frame:GetBottom() * k
 end
 
-local function AnchorFor(button)
+-- Where the list opens beside `button`: { frame, centerX, centerY, top, bottom, left, right } in
+-- UIParent units (see ListLayout.Beside). The edges are those of `bar`, the frame the list must not
+-- cover; without one, those of the button's action bar, or of the button alone.
+function ActionBar.AnchorFor(button, bar)
 	local left, right, top, bottom = Edges(button)
 	local anchor = { frame = button, centerX = (left + right) / 2, centerY = (top + bottom) / 2,
 		left = left, right = right, top = top, bottom = bottom }
+	if bar then
+		anchor.left, anchor.right, anchor.top, anchor.bottom = Edges(bar)
+		return anchor
+	end
 	-- The whole bar, so the list does not cover its other buttons: the first parent that (all but a
 	-- quarter of the button, which bar addons draw past the edge) encloses the button and is clearly
 	-- bigger. Blizzard wraps each button in a frame of its own size; a parent need not enclose its children.
 	local slackX, slackY = (right - left) / 4, (top - bottom) / 4
-	local bar = button:GetParent()
+	bar = button:GetParent()
 	while bar and bar ~= UIParent do
 		if bar:GetTop() then
 			local barLeft, barRight, barTop, barBottom = Edges(bar)
@@ -151,10 +158,10 @@ end
 
 -- Where the list should open after the macro ran: the action button holding it and its bar. nil
 -- when none is found (the macro was typed, or is on no shown button). Returns { frame, centerX,
--- centerY, top, bottom, left, right } in UIParent units (see ListLayout.Beside).
+-- centerY, top, bottom, left, right } (see ActionBar.AnchorFor).
 function ActionBar.Anchor()
 	local index = GetMacroIndexByName(ActionBar.MACRO_NAME)
 	if index == 0 then return nil end
 	local button = Find(index)
-	return button and AnchorFor(button)
+	return button and ActionBar.AnchorFor(button)
 end

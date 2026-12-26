@@ -35,6 +35,7 @@
 	<Script file="adapters\Items.lua"/>
 	<Script file="adapters\ActionBar.lua"/>
 	<Script file="adapters\Setup.lua"/>
+	<Script file="ui\Media.lua"/>
 	<Script file="ui\Chrome.lua"/>
 	<Script file="ui\RowButton.lua"/>
 	<Script file="ui\skins\Skins.lua"/>
@@ -45,6 +46,7 @@
 	<Script file="ui\EditModeAnchor.lua"/>
 	<Script file="ui\ExportBox.lua"/>
 	<Script file="ui\HelpBox.lua"/>
+	<Script file="ui\MinimapButton.lua"/>
 	<Script file="ui\WelcomeBox.lua"/>
 	<Script file="ui\SettingsPanel.lua"/>
 	<Script file="App.lua"/>
