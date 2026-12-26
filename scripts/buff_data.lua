@@ -75,7 +75,8 @@ local ON_USE = 0 -- ItemEffect.TriggerType
 local ENCHANT_ITEM_TEMPORARY = 54 -- SpellEffect.Effect
 local APPLY_AURA = { [6] = true, [35] = true, [27] = true, [65] = true, [119] = true, [128] = true, [129] = true }
 local TRIGGER_SPELL = { [64] = true, [32] = true, [140] = true, [151] = true }
-local PERIODIC_TRIGGER = { [23] = true, [42] = true, [227] = true } -- aura types that cast EffectTriggerSpell
+local TRIGGER_WITH_VALUE = 227 -- casts EffectTriggerSpell with this effect's points as its amount
+local PERIODIC_TRIGGER = { [23] = true, [42] = true, [TRIGGER_WITH_VALUE] = true } -- aura types that cast EffectTriggerSpell
 local CLASS_SKILLS = 7 -- SkillLine.CategoryID
 local MIN_SECONDS = 120 -- shorter stat auras are procs and cooldowns, not buffs to keep up
 
@@ -207,9 +208,10 @@ end
 local unmapped = {} -- aura type -> { count, example }
 
 -- The stat changes of one spell's own auras: { { stat, amount, unit, index } }.
+-- Second result: true when the spell also has an aura no stat is known for, so the list is not all it gives.
 local function OwnStats(spellID, anyDuration)
-	local out = {}
-	if not anyDuration and (seconds[spellID] or 0) < MIN_SECONDS then return out end -- eating, drinking, procs
+	local out, partial = {}, false
+	if not anyDuration and (seconds[spellID] or 0) < MIN_SECONDS then return out, false end -- eating, drinking, procs
 	for _, effect in ipairs(effects[spellID] or {}) do
 		if APPLY_AURA[effect.effect] and effect.aura > 0 and effect.points > 0 then
 			local map = AURAS[effect.aura]
@@ -222,18 +224,24 @@ local function OwnStats(spellID, anyDuration)
 				local seen = unmapped[effect.aura] or { count = 0, spellID = spellID }
 				seen.count = seen.count + 1
 				unmapped[effect.aura] = seen
+				partial = true
 			end
 		end
 	end
-	return out
+	return out, partial
 end
 
--- The spells a spell casts in turn (a meal casts its Well Fed buff).
+-- The spells a spell casts in turn (a meal casts its Well Fed buff): { { spell, value } }. value: the
+-- amount the cast spell gets from this one (one Well Fed spell serves many meals, each with its own
+-- amount); nil when the cast spell has its own.
 local function Triggered(spellID)
 	local out = {}
 	for _, effect in ipairs(effects[spellID] or {}) do
-		local casts = TRIGGER_SPELL[effect.effect] or (APPLY_AURA[effect.effect] and PERIODIC_TRIGGER[effect.aura])
-		if casts and effect.trigger > 0 and effect.trigger ~= spellID then out[#out + 1] = effect.trigger end
+		local aura = APPLY_AURA[effect.effect] and PERIODIC_TRIGGER[effect.aura]
+		if (TRIGGER_SPELL[effect.effect] or aura) and effect.trigger > 0 and effect.trigger ~= spellID then
+			local value = aura and effect.aura == TRIGGER_WITH_VALUE and effect.points > 0 and effect.points or nil
+			out[#out + 1] = { spell = effect.trigger, value = value }
+		end
 	end
 	return out
 end
@@ -266,22 +274,36 @@ end
 local records = {} -- spellID -> record
 
 -- A buff spell of its own: a class spell, or the spell a consumable casts in turn.
-local function AuraRecord(spellID)
-	if records[spellID] then return records[spellID] end
-	local stats = OwnStats(spellID)
-	if #stats == 0 then return nil end
-	records[spellID] = { stats = stats, name = spellNames[spellID] }
-	return records[spellID]
+-- scaled: its amounts come from the spell that casts it, so the table's own are placeholders.
+local function AuraRecord(spellID, scaled)
+	local record = records[spellID]
+	if not record then
+		local stats, partial = OwnStats(spellID)
+		if #stats == 0 then return nil end
+		record = { stats = stats, partial = partial or nil, name = spellNames[spellID] }
+		records[spellID] = record
+	end
+	if scaled then record.scaled = true end
+	return record
 end
 
+local itemRecords = {}
 for spellID, itemIDs in pairs(itemSpells) do
 	table.sort(itemIDs)
-	local record = { stats = OwnStats(spellID), name = itemNames[itemIDs[1]], item = itemIDs[1], via = {} }
-	for _, cast in ipairs(Triggered(spellID)) do
-		if AuraRecord(cast) then record.via[#record.via + 1] = cast end
-		for _, deeper in ipairs(Triggered(cast)) do
-			if AuraRecord(deeper) then record.via[#record.via + 1] = deeper end
+	local stats, partial = OwnStats(spellID)
+	local record = { stats = stats, partial = partial or nil, name = itemNames[itemIDs[1]], item = itemIDs[1], via = {} }
+	local function Cast(cast)
+		local buff = AuraRecord(cast.spell, cast.value ~= nil)
+		if not buff then return end
+		record.via[#record.via + 1] = cast.spell
+		record.partial = record.partial or buff.partial
+		for _, stat in ipairs(buff.stats) do
+			record.stats[#record.stats + 1] = { stat = stat.stat, amount = cast.value or stat.amount, unit = stat.unit, index = stat.index }
 		end
+	end
+	for _, cast in ipairs(Triggered(spellID)) do
+		Cast(cast)
+		for _, deeper in ipairs(Triggered(cast.spell)) do Cast(deeper) end
 	end
 	local enchantID = Enchant(spellID)
 	if enchantID then
@@ -289,11 +311,16 @@ for spellID, itemIDs in pairs(itemSpells) do
 
 	end
 	local timed = (seconds[spellID] or 0) >= MIN_SECONDS or #record.via > 0 or enchantID
-	if timed and (#record.stats > 0 or #record.via > 0 or enchantID) then
-		local own = records[spellID] -- a spell can be both cast by an item and cast in turn
-		records[spellID] = record
-		if own and #record.stats == 0 then record.stats = own.stats end
+	if timed and (#record.stats > 0 or #record.via > 0 or enchantID) then itemRecords[spellID] = record end
+end
+-- After all of them, so a spell both cast by an item and cast in turn keeps what the casting found.
+for spellID, record in pairs(itemRecords) do
+	local own = records[spellID]
+	if own then
+		record.scaled = own.scaled
+		if #record.stats == 0 then record.stats = own.stats end
 	end
+	records[spellID] = record
 end
 
 for spellID in pairs(classSpells) do
@@ -337,6 +364,8 @@ local function Line(spellID, record)
 		if record.weapons and record.weapons > 0 then parts[#parts + 1] = "weapons = " .. record.weapons end
 		if record.role then parts[#parts + 1] = 'role = "' .. record.role .. '"' end
 	end
+	if record.scaled then parts[#parts + 1] = "scaled = true" end
+	if record.partial then parts[#parts + 1] = "partial = true" end
 	local note = record.item and (record.item .. " " .. tostring(record.name)) or tostring(record.name)
 	return string.format("\t[%d] = { %s }, -- %s", spellID, table.concat(parts, ", "), note)
 end
@@ -360,7 +389,9 @@ out:write([[
 -- What each buff spell gives, for Buffs. Generated by scripts/buff_data.sh from the game's data tables:
 -- do not edit by hand, run the script again. Pure Lua: data only.
 -- Per spell: `stats` (stat key, amount, and `index`, the place of that amount in the client's aura
--- points), `via` (the buff spells it casts in turn, as a meal casts Well Fed), and for a weapon
+-- points; for an item's spell also what the buffs it casts give), `via` (the buff spells it casts in
+-- turn, as a meal casts Well Fed), `scaled` (a buff whose amounts come from the spell that casts it:
+-- the ones here are placeholders), `partial` (it also gives something no stat is known for), and for a weapon
 -- item its temporary `enchant` and the `weapons` it fits (a bit per weapon subclass; none: any
 -- weapon) and whose it is (`role`: "physical" or "caster"; none: anyone's). The comment names the first
 -- consumable that casts the spell; without one it is a class spell.

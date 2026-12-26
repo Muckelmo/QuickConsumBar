@@ -23,17 +23,10 @@ Buffs.ROLES = { all = true, physical = true, caster = true }
 -- The role of a class that has one whatever its talents; the others ("all") depend on them.
 Buffs.CLASS_ROLE = { WARRIOR = "physical", ROGUE = "physical", HUNTER = "physical",
 	MAGE = "caster", WARLOCK = "caster", PRIEST = "caster" }
-local INTELLECT = 4 -- the client's primary stat of a caster specialization
 
--- "physical", "caster" or "all" for a class (the client's token, "WARRIOR"). primaryStat (optional):
--- the primary stat of the player's specialization, which decides for classes that can be either.
-function Buffs.Role(class, primaryStat)
-	local role = Buffs.CLASS_ROLE[class]
-	if role then return role end
-	if type(primaryStat) == "number" and primaryStat > 0 then
-		return primaryStat == INTELLECT and "caster" or "physical"
-	end
-	return "all"
+-- "physical", "caster" or "all" for a class (the client's token, "WARRIOR").
+function Buffs.Role(class)
+	return Buffs.CLASS_ROLE[class] or "all"
 end
 
 local function Record(spellID)
@@ -50,25 +43,14 @@ function Buffs.IsWeapon(spellID)
 	return record ~= nil and record.enchant ~= nil
 end
 
-local gives = {} -- spellID -> list, made once
 
--- What using the spell gives: { { stat, amount, unit } }, its own stats and those of the buffs it
--- casts in turn. Shared: do not change it. Empty for an unknown spell.
+local NOTHING = {}
+
+-- What using the spell gives: { { stat, amount, unit } }, with the buffs it casts in turn. Shared: do
+-- not change it. Empty for an unknown spell.
 function Buffs.Gives(spellID)
-	if not spellID then return {} end
-	local list = gives[spellID]
-	if list then return list end
-	list = {}
 	local record = Record(spellID)
-	if record then
-		for _, stat in ipairs(record.stats or {}) do list[#list + 1] = stat end
-		for _, cast in ipairs(record.via or {}) do
-			local other = Record(cast)
-			for _, stat in ipairs(other and other.stats or {}) do list[#list + 1] = stat end
-		end
-	end
-	gives[spellID] = list
-	return list
+	return record and record.stats or NOTHING
 end
 
 local function Key(stat)
@@ -76,37 +58,47 @@ local function Key(stat)
 end
 
 -- auras: the player's buffs, { { spellId, points } } (points: the client's amounts, optional).
--- Returns the state Covered reads: { spells = { [spellID] = true }, best = { [stat] = amount } }.
+-- Returns the state Covered reads: { spells, best = { [stat] = amount }, measured }. A `scaled` buff
+-- counts by the client's amounts only: with them it is `measured`, else its strength stays unknown.
 function Buffs.State(auras)
-	local state = { spells = {}, best = {} }
+	local state = { spells = {}, best = {}, measured = {} }
 	for _, aura in ipairs(auras or {}) do
 		local spellID = aura.spellId
 		if spellID then
 			state.spells[spellID] = true
 			local record = Record(spellID)
-			for _, stat in ipairs(record and record.stats or {}) do
+			local stats = record and record.stats or NOTHING
+			local allLive = #stats > 0
+			for _, stat in ipairs(stats) do
 				local live = aura.points and aura.points[stat.index]
-				local amount = type(live) == "number" and live > 0 and live or stat.amount
+				live = type(live) == "number" and live > 0 and live or nil
+				allLive = allLive and live ~= nil
+				local amount = live or (not record.scaled and stat.amount) or 0
 				local key = Key(stat)
 				if amount > (state.best[key] or 0) then state.best[key] = amount end
 			end
+			if allLive then state.measured[spellID] = true end
 		end
 	end
 	return state
 end
 
 -- Using the spell's item now would add nothing: its buff (or the one it casts) is on the player, or
--- every stat it gives is already there at least as strongly. An unknown spell is never covered by stats.
+-- every stat it gives is already there at least as strongly. A spell that is unknown, or gives more
+-- than the table knows (`partial`), is never covered by stats.
 function Buffs.Covered(spellID, state)
 	if not spellID then return false end
 	if state.spells[spellID] then return true end
 	local record = Record(spellID)
 	if not record then return false end
+	-- The buff it casts is on. One Well Fed spell serves weak and strong meals: when the client told
+	-- how strong the one on the player is, the stats below decide; else it counts as on.
 	for _, cast in ipairs(record.via or {}) do
-		if state.spells[cast] then return true end
+		local buff = Record(cast)
+		if state.spells[cast] and not (buff and buff.scaled and state.measured[cast]) then return true end
 	end
 	local list = Buffs.Gives(spellID)
-	if #list == 0 then return false end
+	if #list == 0 or record.partial then return false end
 	for _, stat in ipairs(list) do
 		if (state.best[Key(stat)] or 0) < stat.amount then return false end
 	end
@@ -141,14 +133,14 @@ function Buffs.WeaponSlot(spellID, weapons, anyway)
 end
 
 -- The player of `role` ("physical", "caster", "all") has a use for the spell's item. Stats that are
--- for everyone always count; an unknown spell and one with no stats are wanted.
+-- for everyone always count; a spell that is unknown, has no stats or is `partial` is wanted.
 function Buffs.Wanted(spellID, role)
 	if role == "all" or not Buffs.ROLES[role] then return true end
 	local record = Record(spellID)
 	if not record then return true end
 	if record.enchant then return record.role == nil or record.role == role end
 	local list = Buffs.Gives(spellID)
-	if #list == 0 then return true end
+	if #list == 0 or record.partial then return true end
 	local mine = role == "physical" and Buffs.PHYSICAL or Buffs.CASTER
 	for _, stat in ipairs(list) do
 		if mine[stat.stat] or not (Buffs.PHYSICAL[stat.stat] or Buffs.CASTER[stat.stat]) then return true end

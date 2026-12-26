@@ -214,7 +214,9 @@ function View:AddTabs(top, left)
 	end
 	self.gear:EnableMouse(not self.closing)
 	self:Put(self.gear, gearLeft, top + (m.tabHeight - m.gearSize) / 2)
-	return line + m.tabHeight + m.tabsGap
+	-- A tab line that empties while the list is open keeps its room: the rows must not jump under the mouse.
+	self.tabsBottom = math.max(self.tabsBottom or 0, line + m.tabHeight)
+	return self.tabsBottom + m.tabsGap
 end
 
 -- The open tab still shows (a kind's tab goes with its last entry); else back to All.
@@ -368,6 +370,7 @@ function View:Show(opts)
 	opts = opts or {}
 	self.anchor = opts.anchor
 	self.tab = "all"
+	self.tabsBottom = nil
 	self:UseSkin(ns.Skins.ForStyle(ns.Options.Get("style")))
 	self.mode = ns.Options.Get("selectMode")
 	self.slideStep = ns.Options.Get("slideStep")
@@ -417,6 +420,7 @@ end
 -- Returns its top-left corner, as Place.
 function View:ShowPreview()
 	self.preview, self.tab, self.mode, self.press, self.closing, self.anchor = true, "all", "free", false, false, nil
+	self.tabsBottom = nil
 	self:UseSkin(ns.Skins.ForStyle(ns.Options.Get("style")))
 	self:SetUpPick()
 	self.frame:SetAlpha(1)

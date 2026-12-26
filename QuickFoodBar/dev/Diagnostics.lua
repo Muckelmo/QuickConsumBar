@@ -736,13 +736,12 @@ SelfTest.Add("anchor", function(t)
 	if #slots > 0 then t:Expect(anchor ~= nil, "the macro is on slot " .. slots[1] .. " but no shown button was found") end
 end)
 
--- Errors the addon reported this session, before the self-test ran.
 -- What the buff rules see in this client: the class and its role, the buffs and weapons read, and
 -- what the list makes of the bags (kind, aim, why an item stays open).
 SelfTest.Add("buffs", function(t)
-	local class, primaryStat = ns.Player.ClassAndStat()
+	local class = ns.Player.Class()
 	local auras, weapons = ns.Player.Auras(), ns.Player.Weapons()
-	local data = { class = class, primaryStat = primaryStat, role = ns.App.Role(), weapons = weapons, auras = {}, entries = {} }
+	local data = { class = class, role = ns.App.Role(), weapons = weapons, auras = {}, entries = {} }
 	t.data = data
 	for _, aura in ipairs(auras) do
 		data.auras[#data.auras + 1] = { spellId = aura.spellId, points = aura.points, known = ns.Buffs.Known(aura.spellId) }
@@ -762,6 +761,7 @@ SelfTest.Add("buffs", function(t)
 	end
 end)
 
+-- Errors the addon reported this session, before the self-test ran.
 SelfTest.Add("errors", function(t)
 	t.data = { count = #errors }
 	for _, e in ipairs(errors) do t:Fail(e.message) end

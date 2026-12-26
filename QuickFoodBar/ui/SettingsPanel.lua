@@ -49,7 +49,7 @@ SettingsPanel.SELECT_MODES = {
 }
 
 SettingsPanel.BUFF_ROLES = {
-	{ value = "auto", label = "My class", tooltip = "Warriors, rogues and hunters see physical buffs, mages, warlocks and priests caster buffs. Paladins, shamans and druids go by their talents, or see both." },
+	{ value = "auto", label = "My class", tooltip = "Warriors, rogues and hunters see physical buffs, mages, warlocks and priests caster buffs. Paladins, shamans and druids see both." },
 	{ value = "physical", label = "Physical", tooltip = "Strength, Agility, Attack Power, sharpening stones and the like, plus what everyone uses (Stamina, armor)." },
 	{ value = "caster", label = "Caster", tooltip = "Intellect, Spirit, spell damage, healing, wizard and mana oils, plus what everyone uses (Stamina, armor)." },
 	{ value = "all", label = "Everything", tooltip = "Every buff item in your bags." },

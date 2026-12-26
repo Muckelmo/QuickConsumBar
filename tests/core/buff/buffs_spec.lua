@@ -3,6 +3,7 @@ local Addon = require("tests.helpers.addon")
 -- A small table of its own, so the rules are pinned and not this patch's numbers.
 local STRENGTH_4, STRENGTH_8, MONGOOSE, FORTITUDE, MEAL, WELL_FED, UNKNOWN = 1, 2, 3, 4, 5, 6, 99
 local STONE_2, STONE_3, WEIGHT_2, OIL, LURE = 10, 11, 12, 13, 14
+local SNACK, OMELET, FED, FLASK = 30, 31, 32, 33
 local SWORD, MACE, DAGGER, POLE = 7, 4, 15, 20
 
 local function Data()
@@ -12,8 +13,14 @@ local function Data()
 		[MONGOOSE] = { stats = { { stat = "agility", amount = 25, index = 1 },
 			{ stat = "critChance", amount = 2, index = 2, unit = "percent" } } },
 		[FORTITUDE] = { stats = { { stat = "stamina", amount = 3, index = 1 } } },
-		[MEAL] = { via = { WELL_FED } },
+		[MEAL] = { stats = { { stat = "stamina", amount = 2, index = 1 }, { stat = "spirit", amount = 2, index = 2 } }, via = { WELL_FED } },
 		[WELL_FED] = { stats = { { stat = "stamina", amount = 2, index = 1 }, { stat = "spirit", amount = 2, index = 2 } } },
+		-- One Well Fed spell for a weak and a strong meal: its own amount is a placeholder.
+		[SNACK] = { stats = { { stat = "stamina", amount = 1, index = 1 } }, via = { FED } },
+		[OMELET] = { stats = { { stat = "stamina", amount = 15, index = 1 } }, via = { FED } },
+		[FED] = { stats = { { stat = "stamina", amount = 1, index = 1 } }, scaled = true },
+		-- A flask that also gives something no stat is known for.
+		[FLASK] = { stats = { { stat = "stamina", amount = 3, index = 1 } }, partial = true },
 		[STONE_2] = { enchant = 40, weapons = 2 ^ SWORD + 2 ^ DAGGER, role = "physical" },
 		[STONE_3] = { enchant = 41, weapons = 2 ^ SWORD + 2 ^ DAGGER, role = "physical" },
 		[WEIGHT_2] = { enchant = 50, weapons = 2 ^ MACE, role = "physical" },
@@ -67,6 +74,36 @@ describe("Buffs", function()
 		it("a meal, while the buff it casts is on, or its stats are", function()
 			assert.is_true(Buffs.Covered(MEAL, State(Aura(WELL_FED))))
 			assert.is_false(Buffs.Covered(MEAL, State(Aura(FORTITUDE))))
+		end)
+
+		describe("a meal whose Well Fed spell serves weak and strong meals", function()
+			it("is not covered by a weaker buff of its stat", function()
+				assert.is_false(Buffs.Covered(OMELET, State(Aura(FORTITUDE))))
+				assert.is_true(Buffs.Covered(SNACK, State(Aura(FORTITUDE))))
+			end)
+
+			it("is covered by that Well Fed only as strongly as the client says it is", function()
+				assert.is_false(Buffs.Covered(OMELET, State(Aura(FED, 1)))) -- the snack's Well Fed
+				assert.is_true(Buffs.Covered(SNACK, State(Aura(FED, 15))))
+				assert.is_true(Buffs.Covered(OMELET, State(Aura(FED, 15))))
+			end)
+
+			it("counts as covered while that Well Fed is on and the client does not say how strong", function()
+				assert.is_true(Buffs.Covered(OMELET, State(Aura(FED))))
+			end)
+
+			it("gives nothing to other items while its strength is unknown", function()
+				local ns = Addon.Load({ "Buffs" })
+				ns.BuffData, ns.BuffEnchants = Data(), ENCHANTS
+				ns.BuffData[FORTITUDE].stats[1].amount = 1
+				assert.is_false(ns.Buffs.Covered(FORTITUDE, ns.Buffs.State({ Aura(FED) })))
+			end)
+		end)
+
+		it("only by its own buff when it gives more than the table knows", function()
+			assert.is_false(Buffs.Covered(FLASK, State(Aura(FORTITUDE))))
+			assert.is_true(Buffs.Covered(FLASK, State(Aura(FLASK))))
+			assert.is_true(Buffs.Wanted(FLASK, "caster"))
 		end)
 
 		it("never by stats when the table does not know it", function()
@@ -153,11 +190,9 @@ describe("Buffs", function()
 			assert.equals("caster", Buffs.Role("MAGE"))
 		end)
 
-		it("follows the primary stat of the specialization for classes that can be either", function()
-			assert.equals("caster", Buffs.Role("DRUID", 4))
-			assert.equals("physical", Buffs.Role("DRUID", 2))
-			assert.equals("all", Buffs.Role("DRUID", nil))
-			assert.equals("all", Buffs.Role(nil, nil))
+		it("is everything for classes that can be either, and for an unknown class", function()
+			assert.equals("all", Buffs.Role("DRUID"))
+			assert.equals("all", Buffs.Role(nil))
 		end)
 	end)
 
@@ -221,6 +256,32 @@ describe("BuffData", function()
 			local has = (record.stats and #record.stats > 0) or (record.via and #record.via > 0) or record.enchant
 			assert.truthy(has, "empty record " .. spellID)
 		end
+	end)
+
+	it("gives each meal of a shared Well Fed spell its own amount: a weak one does not cover a strong one", function()
+		local pairsFound = 0
+		local byBuff = {}
+		for spellID, record in pairs(ns.BuffData) do
+			local cast = record.via and #record.via == 1 and record.via[1]
+			if cast and ns.BuffData[cast].scaled and #record.stats > 0 then
+				byBuff[cast] = byBuff[cast] or {}
+				table.insert(byBuff[cast], spellID)
+			end
+		end
+		for cast, meals in pairs(byBuff) do
+			table.sort(meals, function(a, b) return ns.BuffData[a].stats[1].amount < ns.BuffData[b].stats[1].amount end)
+			local weak, strong = meals[1], meals[#meals]
+			local weakAmount = ns.BuffData[weak].stats[1].amount
+			if weakAmount < ns.BuffData[strong].stats[1].amount then
+				pairsFound = pairsFound + 1
+				local points = {}
+				for _, stat in ipairs(ns.BuffData[cast].stats) do points[stat.index] = weakAmount end
+				local state = ns.Buffs.State({ { spellId = cast, points = points } })
+				assert.is_true(ns.Buffs.Covered(weak, state), "weak meal " .. weak)
+				assert.is_false(ns.Buffs.Covered(strong, state), "strong meal " .. strong .. " hidden by " .. weak)
+			end
+		end
+		assert.truthy(pairsFound > 0, "no shared Well Fed spell in the table")
 	end)
 
 	it("knows every buff a spell casts in turn", function()

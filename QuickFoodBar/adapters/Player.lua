@@ -114,16 +114,9 @@ function Player.Weapons()
 	return weapons
 end
 
--- The class token ("WARRIOR") and, where the client has specializations, the primary stat of the
--- player's (see Buffs.Role); nil for what it does not tell.
-function Player.ClassAndStat()
-	if not UnitClass then return nil, nil end
+-- The class token ("WARRIOR", see Buffs.Role), or nil when the client does not tell.
+function Player.Class()
+	if not UnitClass then return nil end
 	local _, class = UnitClass("player")
-	local info = C_SpecializationInfo
-	if not (info and info.GetSpecialization and info.GetSpecializationInfo) then return class, nil end
-	local ok, index = pcall(info.GetSpecialization)
-	if not ok or type(index) ~= "number" or Secret(index) then return class, nil end
-	local okInfo, _, _, _, _, _, primaryStat = pcall(info.GetSpecializationInfo, index)
-	if not okInfo or Secret(primaryStat) or type(primaryStat) ~= "number" then return class, nil end
-	return class, primaryStat
+	return class
 end

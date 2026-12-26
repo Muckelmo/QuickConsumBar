@@ -89,7 +89,7 @@ end
 function App.Role()
 	local choice = ns.Options.Get("buffRole")
 	if choice ~= "auto" then return choice end
-	return ns.Buffs.Role(ns.Player.ClassAndStat())
+	return ns.Buffs.Role(ns.Player.Class())
 end
 
 -- A sample has no subclass: it is food or drink.

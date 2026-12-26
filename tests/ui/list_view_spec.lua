@@ -653,6 +653,19 @@ describe("ListView with buff items", function()
 			assert.same({ "food", "drink", "elixir", "weapon", "all" }, seen)
 		end)
 
+		it("keep their room while the list is open: rows do not jump when a kind's tab goes", function()
+			local all = { ELIXIR, STONE, BREAD, Entry(4, "Water", "drink"), Entry(5, "Scroll", "buff"), Entry(6, "Potion", "potion") }
+			for _, key in ipairs(ns.Skins.ORDER) do
+				ns.Options.db.style = key
+				view:HideNow()
+				view:Render(all, CONSUMABLES)
+				view:Show()
+				local before = view.rows[1].top
+				view:Render({ BREAD }, CONSUMABLES)
+				assert.equals(before, view.rows[1].top, key)
+			end
+		end)
+
 		it("stay inside the row width: a tab that does not fit starts a new line", function()
 			local all = { ELIXIR, STONE, BREAD, Entry(4, "Water", "drink"), Entry(5, "Scroll", "buff"), Entry(6, "Potion", "potion") }
 			for _, key in ipairs(ns.Skins.ORDER) do
