@@ -5,7 +5,7 @@ local ExportBox = {}
 ns.ExportBox = ExportBox
 
 local function Create()
-	local f = CreateFrame("Frame", "QuickFoodBarExport", UIParent, "BasicFrameTemplateWithInset")
+	local f = CreateFrame("Frame", "QuickConsumBarExport", UIParent, "BasicFrameTemplateWithInset")
 	f:SetSize(640, 420)
 	f:SetPoint("CENTER")
 	f:SetFrameStrata("DIALOG")

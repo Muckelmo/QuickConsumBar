@@ -2,5 +2,5 @@
   "$schema": "https://raw.githubusercontent.com/LuaLS/vscode-lua/master/setting/schema.json",
   "runtime.version": "Lua 5.1",
   "workspace.checkThirdParty": false,
-  "diagnostics.globals": ["QuickFoodBar_OnBinding", "BINDING_HEADER_QUICKFOODBAR", "BINDING_NAME_QUICKFOODBAR_OPEN", "SLASH_QUICKFOODBAR1"]
+  "diagnostics.globals": ["QuickConsumBar_OnBinding", "BINDING_HEADER_QUICKCONSUMBAR", "BINDING_NAME_QUICKCONSUMBAR_OPEN", "SLASH_QUICKCONSUMBAR1"]
 }

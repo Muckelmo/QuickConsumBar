@@ -1,6 +1,6 @@
 ---
 name: build
-description: Build a change to QuickFoodBar from its brief - code, neutral review of the diff, in-game check, changelog.
+description: Build a change to QuickConsumBar from its brief - code, neutral review of the diff, in-game check, changelog.
 argument-hint: <name-of-the-brief>
 disable-model-invocation: true
 ---
@@ -46,7 +46,7 @@ What the client taught you goes into a fake or a spec.
 Add what a player will notice to `CHANGELOG.md`, written for players. How many lines, and whether
 they are fixes or features, is yours to judge.
 
-The file holds only the coming release, under the first line `# QuickFoodBar next`. If it still
+The file holds only the coming release, under the first line `# QuickConsumBar next`. If it still
 shows the last release, replace those notes. `/release` puts the version in.
 
 ## 6. Report and stop

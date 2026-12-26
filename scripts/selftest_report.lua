@@ -1,12 +1,12 @@
--- Print the self-test report from the addon's saved variables file (see QuickFoodBar/dev/Diagnostics.lua).
--- Usage: lua5.1 scripts/selftest_report.lua <SavedVariables/QuickFoodBar.lua> [mode]
+-- Print the self-test report from the addon's saved variables file (see QuickConsumBar/dev/Diagnostics.lua).
+-- Usage: lua5.1 scripts/selftest_report.lua <SavedVariables/QuickConsumBar.lua> [mode]
 --   (no mode)    the summary: every check, the problems, and short data
 --   full         every check with all its data
 --   check NAME   one check's data in full
 --   run          only the run number (0 when there is no report yet)
 --   shots        only how many screenshots the newest run took
 --   at           only when the newest run ran, in seconds since 1970 (0 when there is no report yet)
---   suites       the last "/qfb selftest suites" run: per suite its summary, failures and anchor
+--   suites       the last "/qcb selftest suites" run: per suite its summary, failures and anchor
 --   suitesrun    only how many suite runs have finished
 -- Exit code: 0 all checks passed, 1 a check failed, 2 no report.
 
@@ -17,7 +17,7 @@ local env = {}
 local chunk = assert(loadfile(file))
 setfenv(chunk, env)
 assert(pcall(chunk))
-local saved = env.QuickFoodBarSelfTest or {}
+local saved = env.QuickConsumBarSelfTest or {}
 local last = saved.last
 
 if mode == "run" then
@@ -91,7 +91,7 @@ elseif mode == "suites" then
 	if saved.suitesProbe then print("Character names tried (none matched what loaded): " .. Show(saved.suitesProbe)) end
 	local reports = saved.suitesLast
 	if not reports then
-		print("No finished suite run yet. In game, type: /qfb selftest suites")
+		print("No finished suite run yet. In game, type: /qcb selftest suites")
 		os.exit(2)
 	end
 	local failed = 0
@@ -109,7 +109,7 @@ elseif mode == "suites" then
 end
 
 if not last then
-	print("No self-test report yet. In game, type: /qfb selftest")
+	print("No self-test report yet. In game, type: /qcb selftest")
 	os.exit(2)
 end
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Export the Use texts harvested in game ("/qfb harvest", see QuickFoodBar/dev/Harvest.lua) to
+# Export the Use texts harvested in game ("/qcb harvest", see QuickConsumBar/dev/Harvest.lua) to
 # tests/fixtures/effect_texts_<locale>.lua, the test data of the language packs. An enUS export
 # also writes the effect table every language uses (scripts/effect_data.lua).
 #
@@ -31,7 +31,7 @@ if [[ "${1:-}" == "--wait" ]]; then
 	locale="${2:?--wait needs a locale, like deDE}"
 	timeout="${3:-1800}"
 	since=$(($(date +%s) - 5)) # a harvest started before the wait is old, even when a reload saves it again
-	echo "Waiting up to ${timeout}s for a finished $locale harvest. In game: /qfb harvest, then Reload when it asks."
+	echo "Waiting up to ${timeout}s for a finished $locale harvest. In game: /qcb harvest, then Reload when it asks."
 	end=$((SECONDS + timeout))
 	until [[ "$(finished_since "$locale" "$since")" == 1 ]]; do
 		((SECONDS < end)) || { echo "No finished $locale harvest after ${timeout}s."; exit 2; }
@@ -42,7 +42,7 @@ if [[ "${1:-}" == "--wait" ]]; then
 fi
 
 file="$(saved)"
-[[ -n "$file" && -f "$file" ]] || die "no saved variables yet: run /qfb harvest in game first."
+[[ -n "$file" && -f "$file" ]] || die "no saved variables yet: run /qcb harvest in game first."
 mkdir -p "$ROOT/tests/fixtures"
 if [[ -n "${1:-}" ]]; then
 	export_one "$1"

@@ -1,6 +1,6 @@
 ---
 name: release
-description: Get what is on main ready to ship as one QuickFoodBar release - checks, release notes, version - and stop before the tag.
+description: Get what is on main ready to ship as one QuickConsumBar release - checks, release notes, version - and stop before the tag.
 argument-hint: [version]
 disable-model-invocation: true
 ---
@@ -14,7 +14,7 @@ A pushed tag publishes to CurseForge and GitHub and cannot be taken back. Stop b
 
 ## 1. What is in it
 
-On main, with nothing uncommitted in `QuickFoodBar/`. List the commits since the last tag
+On main, with nothing uncommitted in `QuickConsumBar/`. List the commits since the last tag
 (`git describe --tags --abbrev=0`) and say in a few lines what a player gets. If a feature branch
 with a finished build is not merged, ask.
 
@@ -31,7 +31,7 @@ with a finished build is not merged, ask.
 
 - Propose the version: a fix raises the last number, a feature the middle one. The user confirms.
   The version lives only in the tag.
-- In `CHANGELOG.md`, set the first line to `# QuickFoodBar <version>`. Merge the lines until the
+- In `CHANGELOG.md`, set the first line to `# QuickConsumBar <version>`. Merge the lines until the
   file fits its limits and reads as one note for players.
 - Commit it, then run `scripts/check_release_notes.sh v<version>` (it reads the commit).
 

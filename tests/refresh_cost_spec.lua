@@ -56,7 +56,7 @@ describe("cost of the open list", function()
 		CreateSettingsButtonInitializer = function() return {} end
 		GetBindingKey = function() return "F" end
 		GetMacroIndexByName = function() return 0 end
-		QuickFoodBarDB = nil
+		QuickConsumBarDB = nil
 		ns = Addon.Load(Addon.LoadFiles())
 		FakeUI.Fire("PLAYER_LOGIN")
 		queue, timers = {}, {}
@@ -69,12 +69,12 @@ describe("cost of the open list", function()
 	after_each(function()
 		FakeUI.Uninstall()
 		FakeWoW.Uninstall()
-		Settings, CreateSettingsButtonInitializer, QuickFoodBarDB = nil, nil, nil
-		GetBindingKey, GetMacroIndexByName, SettingsPanel, QuickFoodBarWelcome = nil, nil, nil, nil
+		Settings, CreateSettingsButtonInitializer, QuickConsumBarDB = nil, nil, nil
+		GetBindingKey, GetMacroIndexByName, SettingsPanel, QuickConsumBarWelcome = nil, nil, nil, nil
 	end)
 
 	local function Open()
-		QuickFoodBar_OnBinding("down")
+		QuickConsumBar_OnBinding("down")
 		EndFrame()
 	end
 
@@ -193,9 +193,9 @@ describe("cost of the open list", function()
 		assert.is_false(Listening())
 		GetBindingKey = function() return nil end
 		FakeUI.Fire("PLAYER_ENTERING_WORLD")
-		assert.is_true(QuickFoodBarWelcome:IsOwnShown())
+		assert.is_true(QuickConsumBarWelcome:IsOwnShown())
 		assert.is_true(Listening())
-		FakeUI.Run(QuickFoodBarWelcome.Okay, "OnClick")
+		FakeUI.Run(QuickConsumBarWelcome.Okay, "OnClick")
 		assert.is_false(Listening())
 	end)
 end)

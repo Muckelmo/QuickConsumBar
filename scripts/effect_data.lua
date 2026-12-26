@@ -1,4 +1,4 @@
--- Generate QuickFoodBar/core/effect/EffectData.lua: what each food spell does, read by the English
+-- Generate QuickConsumBar/core/effect/EffectData.lua: what each food spell does, read by the English
 -- parser from the harvested English texts (tests/fixtures/effect_texts_enUS.lua).
 -- Usage, in the repo root (scripts/harvest.sh does it after an enUS export):
 --   lua5.1 -e 'dofile("scripts/effect_data.lua").Write()'
@@ -6,7 +6,7 @@ local Addon = require("tests.helpers.addon")
 
 local Data = {
 	FIXTURE = "tests/fixtures/effect_texts_enUS.lua",
-	OUT = "QuickFoodBar/core/effect/EffectData.lua",
+	OUT = "QuickConsumBar/core/effect/EffectData.lua",
 }
 
 local FIELDS = { "restores", "buffs", "procs", "xp", "seated", "drunk", "alcohol", "usableIn", "feast" }
@@ -66,7 +66,7 @@ function Data.Generate(fixture)
 	for _, item in ipairs(fixture.items) do
 		if item.text and item.text ~= "" then
 			local where = item.id .. " " .. item.name
-			assert(item.spellID, where .. " has no spellID: run /qfb harvest restart in the English client")
+			assert(item.spellID, where .. " has no spellID: run /qcb harvest restart in the English client")
 			local effect = ns.EffectParser.Parse(item.text)
 			assert(not effect.partial, where .. " is partly loaded (" .. tostring(effect.partial) .. "): harvest again")
 			local record = { numbers = ns.EffectLive.Numbers(item.text) }

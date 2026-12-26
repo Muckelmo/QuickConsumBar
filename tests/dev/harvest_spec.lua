@@ -2,7 +2,7 @@ local Addon = require("tests.helpers.addon")
 local FakeWoW = require("tests.helpers.fakewow")
 local FakeUI = require("tests.helpers.fakeui")
 
--- "/qfb harvest" through the whole addon, with a fake client whose item data covers a few IDs.
+-- "/qcb harvest" through the whole addon, with a fake client whose item data covers a few IDs.
 describe("harvest", function()
 	local ns, popup, requested, items
 
@@ -45,22 +45,22 @@ describe("harvest", function()
 		StaticPopupDialogs = {}
 		StaticPopup_Show = function(which, text) popup = { which = which, text = text } end
 		time, date = os.time, os.date
-		QuickFoodBarDB, QuickFoodBarSelfTest = nil, nil
+		QuickConsumBarDB, QuickConsumBarSelfTest = nil, nil
 		Start()
 	end)
 
 	after_each(function()
 		FakeUI.Uninstall()
 		FakeWoW.Uninstall()
-		Settings, CreateSettingsButtonInitializer, QuickFoodBarDB, QuickFoodBarSelfTest = nil, nil, nil, nil
+		Settings, CreateSettingsButtonInitializer, QuickConsumBarDB, QuickConsumBarSelfTest = nil, nil, nil, nil
 		ReloadUI, StaticPopupDialogs, StaticPopup_Show, time, date = nil, nil, nil, nil, nil
 		GetBindingKey, GetMacroIndexByName, GetLocale, C_Spell = nil, nil, nil, nil
 	end)
 
-	local function Harvested() return QuickFoodBarSelfTest.harvest.enUS end
+	local function Harvested() return QuickConsumBarSelfTest.harvest.enUS end
 
 	it("saves the Use text of every food and drink item, and only those, then asks for the reload that writes it", function()
-		SlashCmdList.QUICKFOODBAR("harvest")
+		SlashCmdList.QUICKCONSUMBAR("harvest")
 		local harvest = Harvested()
 		assert.is_true(harvest.done)
 		assert.truthy(harvest.items[1].use:find(FakeWoW.BREAD.effect, 1, true))
@@ -71,12 +71,12 @@ describe("harvest", function()
 
 	it("saves each item's Use spell, the key of the effect table", function()
 		items[5] = { name = "Cake", classID = 0, subClassID = 5, effect = "Restores 9 health.", spellID = 98 }
-		SlashCmdList.QUICKFOODBAR("harvest")
+		SlashCmdList.QUICKCONSUMBAR("harvest")
 		assert.equals(98, Harvested().items[5].spellID)
 	end)
 
 	it("keeps an item whose Use line never loads as missing, with its spell text", function()
-		SlashCmdList.QUICKFOODBAR("harvest")
+		SlashCmdList.QUICKCONSUMBAR("harvest")
 		assert.is_true(Harvested().missing[4])
 		assert.equals("spell 99", Harvested().items[4].spell)
 		assert.is_nil(Harvested().missing[1])
@@ -95,46 +95,46 @@ describe("harvest", function()
 			if id == 5 and asked < 3 then return nil end
 			return getSpell(id)
 		end
-		SlashCmdList.QUICKFOODBAR("harvest")
+		SlashCmdList.QUICKCONSUMBAR("harvest")
 		assert.equals("Moist Cake", Harvested().items[5].name)
 		assert.truthy(Harvested().items[5].use:find("Restores 9 health.", 1, true))
 		assert.is_nil(Harvested().missing[5])
 	end)
 
 	it("tries the missing items again when it goes on", function()
-		QuickFoodBarSelfTest = { harvest = { enUS = { client = "x", items = { [1] = { name = "Bread" } }, missing = { [1] = true } } } }
+		QuickConsumBarSelfTest = { harvest = { enUS = { client = "x", items = { [1] = { name = "Bread" } }, missing = { [1] = true } } } }
 		Start()
 		requested = {}
-		SlashCmdList.QUICKFOODBAR("harvest")
+		SlashCmdList.QUICKCONSUMBAR("harvest")
 		assert.is_true(requested[1])
 		assert.is_nil(Harvested().missing[1])
 	end)
 
 	it("goes on after a reload without asking for the items it has", function()
-		QuickFoodBarSelfTest = { harvest = { enUS = { client = "x", items = { [1] = { name = "Bread", use = "kept" } }, missing = {} } } }
+		QuickConsumBarSelfTest = { harvest = { enUS = { client = "x", items = { [1] = { name = "Bread", use = "kept" } }, missing = {} } } }
 		Start()
 		requested = {}
-		SlashCmdList.QUICKFOODBAR("harvest")
+		SlashCmdList.QUICKCONSUMBAR("harvest")
 		assert.is_nil(requested[1])
 		assert.equals("kept", Harvested().items[1].use)
 		assert.truthy(Harvested().items[2])
 	end)
 
 	it("marks when it started and is not done again until every item is in", function()
-		QuickFoodBarSelfTest = { harvest = { enUS = { client = "x", items = {}, missing = {}, done = true, started = 1 } } }
+		QuickConsumBarSelfTest = { harvest = { enUS = { client = "x", items = {}, missing = {}, done = true, started = 1 } } }
 		Start()
 		local after = C_Timer.After
 		C_Timer.After = function() end -- stop after the first slice
-		SlashCmdList.QUICKFOODBAR("harvest")
+		SlashCmdList.QUICKCONSUMBAR("harvest")
 		C_Timer.After = after
 		assert.is_nil(Harvested().done)
 		assert.is_true(Harvested().started > 1)
 	end)
 
 	it("starts over with restart", function()
-		QuickFoodBarSelfTest = { harvest = { enUS = { client = "x", items = { [1] = { name = "Bread", use = "kept" } }, missing = {} } } }
+		QuickConsumBarSelfTest = { harvest = { enUS = { client = "x", items = { [1] = { name = "Bread", use = "kept" } }, missing = {} } } }
 		Start()
-		SlashCmdList.QUICKFOODBAR("harvest restart")
+		SlashCmdList.QUICKCONSUMBAR("harvest restart")
 		assert.is_false(Harvested().items[1].use == "kept")
 	end)
 end)

@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-added="$(git diff --cached --no-color --no-ext-diff --src-prefix=a/ --dst-prefix=b/ -U0 -- '*.lua' ':!tests/fixtures' ':!QuickFoodBar/core/effect/EffectData.lua' | awk '
+added="$(git diff --cached --no-color --no-ext-diff --src-prefix=a/ --dst-prefix=b/ -U0 -- '*.lua' ':!tests/fixtures' ':!QuickConsumBar/core/effect/EffectData.lua' | awk '
 	function comment(line) {
 		if (!match(line, /(^|[ \t])--/)) return ""
 		line = substr(line, RSTART)

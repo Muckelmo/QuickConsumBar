@@ -1,5 +1,5 @@
 -- Use texts of every food and drink item in the WoW Forever client (enUS, 1.60.1 build 71619).
--- Written by scripts/harvest.sh from /qfb harvest: do not edit by hand, harvest again.
+-- Written by scripts/harvest.sh from /qcb harvest: do not edit by hand, harvest again.
 -- text: the Use text as Items.EffectText returns it; nil when the item has none.
 -- spell: the spell description, only where the tooltip's Use line never loaded (missing = true).
 -- spellID: the item's Use spell, the key of core/effect/EffectData.lua.

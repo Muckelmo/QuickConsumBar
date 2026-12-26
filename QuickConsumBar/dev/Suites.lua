@@ -1,10 +1,10 @@
--- Self-test in each UI suite, for development: "/qfb selftest suites" runs the self-test once with
+-- Self-test in each UI suite, for development: "/qcb selftest suites" runs the self-test once with
 -- Blizzard's own UI and once per installed suite in Suites.LIST, each alone. Each step turns the
 -- suites on or off for this character and needs one reload, which the client allows only from a click
 -- or key (the self-test's popup), so the player clicks Reload once per step. The last step puts the
--- player's addons back as they were; "/qfb selftest suites restore" does that at any time.
+-- player's addons back as they were; "/qcb selftest suites restore" does that at any time.
 --
--- QuickFoodBarSelfTest.suites = { steps, at, before = { [suite] = enabled }, who, reports }
+-- QuickConsumBarSelfTest.suites = { steps, at, before = { [suite] = enabled }, who, reports }
 -- while a run goes on; .suitesRun counts finished runs, .suitesLast = the last run's reports.
 local _, ns = ...
 
@@ -122,7 +122,7 @@ function Suites.Restore()
 	return true
 end
 
--- "/qfb selftest suites restore": stop a run and ask for the reload that loads the addons as before.
+-- "/qcb selftest suites restore": stop a run and ask for the reload that loads the addons as before.
 function Suites.Stop()
 	if not Suites.Restore() then return Say("no run is going on.") end
 	ns.Diagnostics.Saved().pending = nil
@@ -171,6 +171,6 @@ end
 -- After a login with no self-test waiting: a run that stopped halfway leaves the suites switched.
 function Suites.Remind()
 	if ns.Diagnostics.Saved().suites then
-		Say("a run stopped halfway, so your suites are still switched. /qfb selftest suites goes on, /qfb selftest suites restore puts them back.")
+		Say("a run stopped halfway, so your suites are still switched. /qcb selftest suites goes on, /qcb selftest suites restore puts them back.")
 	end
 end

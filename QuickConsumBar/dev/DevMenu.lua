@@ -1,5 +1,5 @@
 -- Development commands in one small window: the "Development commands" key binding (Options >
--- Keybindings) or /qfb dev opens it, then a click or key 1-9 runs a command. Each button is a secure
+-- Keybindings) or /qcb dev opens it, then a click or key 1-9 runs a command. Each button is a secure
 -- macro button, so a click runs its line as if typed: the client blocks ReloadUI from addon code.
 -- Add a command to DevMenu.COMMANDS: its place in the list is its key.
 local _, ns = ...
@@ -7,17 +7,17 @@ local _, ns = ...
 local DevMenu = {}
 ns.DevMenu = DevMenu
 
-BINDING_NAME_QUICKFOODBAR_DEV = "Development commands"
+BINDING_NAME_QUICKCONSUMBAR_DEV = "Development commands"
 
 -- { label, macro (the line to run) }.
 DevMenu.COMMANDS = {
-	{ label = "Self-test", macro = "/qfb selftest" },
-	{ label = "Self-test in each UI suite", macro = "/qfb selftest suites" },
-	{ label = "Self-test with screenshots", macro = "/qfb selftest shots" },
-	{ label = "Stop the suite run, restore addons", macro = "/qfb selftest suites restore" },
-	{ label = "Toggle the list (action bar macro)", macro = "/qfb toggle" },
-	{ label = "Export tooltip texts", macro = "/qfb export" },
-	{ label = "Harvest effect texts", macro = "/qfb harvest" },
+	{ label = "Self-test", macro = "/qcb selftest" },
+	{ label = "Self-test in each UI suite", macro = "/qcb selftest suites" },
+	{ label = "Self-test with screenshots", macro = "/qcb selftest shots" },
+	{ label = "Stop the suite run, restore addons", macro = "/qcb selftest suites restore" },
+	{ label = "Toggle the list (action bar macro)", macro = "/qcb toggle" },
+	{ label = "Export tooltip texts", macro = "/qcb export" },
+	{ label = "Harvest effect texts", macro = "/qcb harvest" },
 	{ label = "Reload", macro = "/reload" },
 }
 
@@ -30,7 +30,7 @@ local function BindKeys(f)
 end
 
 local function Create()
-	local f = CreateFrame("Frame", "QuickFoodBarDev", UIParent, "BasicFrameTemplateWithInset")
+	local f = CreateFrame("Frame", "QuickConsumBarDev", UIParent, "BasicFrameTemplateWithInset")
 	f:SetWidth(WIDTH)
 	f:SetFrameStrata("DIALOG")
 	f:SetPoint("CENTER")
@@ -44,7 +44,7 @@ local function Create()
 	f.Title:SetText(ns.TITLE .. ": development")
 	f.buttons = {}
 	for i, entry in ipairs(DevMenu.COMMANDS) do
-		local b = CreateFrame("Button", "QuickFoodBarDevButton" .. i, f, "SecureActionButtonTemplate,UIPanelButtonTemplate")
+		local b = CreateFrame("Button", "QuickConsumBarDevButton" .. i, f, "SecureActionButtonTemplate,UIPanelButtonTemplate")
 		b:SetSize(WIDTH - 24, ROW - 4)
 		b:SetPoint("TOPLEFT", 12, -30 - (i - 1) * ROW)
 		b:SetText((i <= MAX_KEYS and i .. "   " or "") .. entry.label)
@@ -73,6 +73,6 @@ function DevMenu.Toggle()
 	if DevMenu.frame:IsShown() then DevMenu.frame:Hide() else DevMenu.frame:Show() end
 end
 
-function QuickFoodBar_OnDevBinding()
+function QuickConsumBar_OnDevBinding()
 	DevMenu.Toggle()
 end

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Make QuickFoodBar/core/buff/BuffData.lua, what each buff spell gives, from the game's public data
+# Make QuickConsumBar/core/buff/BuffData.lua, what each buff spell gives, from the game's public data
 # tables on wago.tools (the WoW Forever product). Run it again after a game patch that changes
 # consumables or class buffs.
 #
@@ -20,7 +20,7 @@ mkdir -p "$CACHE"
 for table in "${TABLES[@]}"; do
 	file="$CACHE/$table.enUS.csv"
 	if [[ ! -s "$file" ]]; then
-		curl -fsS -A "qfb-buff-data" -o "$file.part" "https://wago.tools/db2/$table/csv?product=wowf&locale=enUS"
+		curl -fsS -A "qcb-buff-data" -o "$file.part" "https://wago.tools/db2/$table/csv?product=wowf&locale=enUS"
 		mv "$file.part" "$file"
 	fi
 done
@@ -28,5 +28,5 @@ done
 if [[ "${1:-}" == "--report" ]]; then
 	lua51 scripts/buff_data.lua "$CACHE" - report
 else
-	lua51 scripts/buff_data.lua "$CACHE" QuickFoodBar/core/buff/BuffData.lua
+	lua51 scripts/buff_data.lua "$CACHE" QuickConsumBar/core/buff/BuffData.lua
 fi

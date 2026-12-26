@@ -45,8 +45,8 @@ describe("EditModeAnchor", function()
 		assert.is_false(Preview().rows[1]:IsMouseEnabled())
 		assert.is_false(Preview().tabs.all:IsMouseEnabled())
 		assert.same({}, FakeUI.bindings)
-		assert.equals("QuickFoodBarPreviewNeutralRow1", Preview().rows[1]:GetName())
-		assert.is_true(_G.QuickFoodBarPreviewNeutralRow1 == Preview().rows[1])
+		assert.equals("QuickConsumBarPreviewNeutralRow1", Preview().rows[1]:GetName())
+		assert.is_true(_G.QuickConsumBarPreviewNeutralRow1 == Preview().rows[1])
 	end)
 
 	it("saves how far the box was dragged", function()
@@ -66,8 +66,8 @@ describe("EditModeAnchor", function()
 		callbacks["EditMode.Enter"]()
 		callbacks["EditMode.Exit"]()
 		for _, frame in ipairs(FakeUI.frames) do
-			assert.is_falsy(frame.name and frame.name:find("^QuickFoodBarPreview"), "built " .. tostring(frame.name))
-			assert.is_falsy(frame.name == "QuickFoodBarEditModeBox", "built the Edit Mode box")
+			assert.is_falsy(frame.name and frame.name:find("^QuickConsumBarPreview"), "built " .. tostring(frame.name))
+			assert.is_falsy(frame.name == "QuickConsumBarEditModeBox", "built the Edit Mode box")
 		end
 	end)
 

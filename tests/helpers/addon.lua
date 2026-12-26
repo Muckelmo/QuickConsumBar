@@ -1,8 +1,8 @@
 -- Load addon files the way WoW does: each file gets (addonName, ns).
 local Addon = {}
 
-Addon.NAME = "QuickFoodBar"
-Addon.ROOT = "QuickFoodBar/"
+Addon.NAME = "QuickConsumBar"
+Addon.ROOT = "QuickConsumBar/"
 
 -- Path of a module: its file name without ".lua" ("EffectParser", "enUS"), found in Load.xml, so a
 -- file can move to another folder without any test changing. A path ("core/Options.lua") is kept.

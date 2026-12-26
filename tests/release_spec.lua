@@ -22,7 +22,7 @@ describe("release without the development tools", function()
 		CreateSettingsButtonInitializer = function() return {} end
 		GetBindingKey = function() return "F" end
 		GetMacroIndexByName = function() return 0 end
-		QuickFoodBarDB, QuickFoodBarSelfTest = nil, nil
+		QuickConsumBarDB, QuickConsumBarSelfTest = nil, nil
 		local files = {}
 		for _, file in ipairs(Addon.LoadFiles()) do
 			if not file:match("^dev/") then files[#files + 1] = file end
@@ -35,16 +35,16 @@ describe("release without the development tools", function()
 		print = realPrint
 		FakeUI.Uninstall()
 		FakeWoW.Uninstall()
-		Settings, CreateSettingsButtonInitializer, QuickFoodBarDB, QuickFoodBarSelfTest = nil, nil, nil, nil
+		Settings, CreateSettingsButtonInitializer, QuickConsumBarDB, QuickConsumBarSelfTest = nil, nil, nil, nil
 		GetBindingKey, GetMacroIndexByName = nil, nil
 	end)
 
-	it("logs in, enters the world and answers /qfb selftest with the usual help", function()
+	it("logs in, enters the world and answers /qcb selftest with the usual help", function()
 		FakeUI.Fire("PLAYER_LOGIN")
 		FakeUI.Fire("PLAYER_ENTERING_WORLD")
-		SlashCmdList.QUICKFOODBAR("selftest")
-		SlashCmdList.QUICKFOODBAR("harvest")
-		assert.is_nil(QuickFoodBarSelfTest)
+		SlashCmdList.QUICKCONSUMBAR("selftest")
+		SlashCmdList.QUICKCONSUMBAR("harvest")
+		assert.is_nil(QuickConsumBarSelfTest)
 		local errors = 0
 		for _, line in ipairs(printed) do
 			if line:find("error", 1, true) then errors = errors + 1 end

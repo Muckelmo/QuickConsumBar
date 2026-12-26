@@ -2,7 +2,7 @@ local Addon = require("tests.helpers.addon")
 local FakeWoW = require("tests.helpers.fakewow")
 local FakeUI = require("tests.helpers.fakeui")
 
--- "/qfb selftest" through the whole addon, with a fake client that can reload: a reload loads the
+-- "/qcb selftest" through the whole addon, with a fake client that can reload: a reload loads the
 -- addon again and keeps only the saved variables, as the game does.
 describe("self-test in the client", function()
 	local ns, reloads, screenshots, popup
@@ -39,14 +39,14 @@ describe("self-test in the client", function()
 		ReloadUI = function() reloads = reloads + 1 end
 		Screenshot = function() screenshots = screenshots + 1 end
 		time, date = os.time, os.date
-		QuickFoodBarDB, QuickFoodBarSelfTest = nil, nil
+		QuickConsumBarDB, QuickConsumBarSelfTest = nil, nil
 		Start()
 	end)
 
 	after_each(function()
 		FakeUI.Uninstall()
 		FakeWoW.Uninstall()
-		Settings, CreateSettingsButtonInitializer, QuickFoodBarDB, QuickFoodBarSelfTest = nil, nil, nil, nil
+		Settings, CreateSettingsButtonInitializer, QuickConsumBarDB, QuickConsumBarSelfTest = nil, nil, nil, nil
 		ReloadUI, Screenshot, time, date = nil, nil, nil, nil
 		GetBindingKey, GetMacroIndexByName = nil, nil
 		StaticPopupDialogs, StaticPopup_Show = nil, nil
@@ -60,21 +60,21 @@ describe("self-test in the client", function()
 	end
 
 	local function ResultFor(name)
-		for _, result in ipairs(QuickFoodBarSelfTest.last.results) do
+		for _, result in ipairs(QuickConsumBarSelfTest.last.results) do
 			if result.name == name then return result end
 		end
 	end
 
 	it("reloads, runs every check after the reload, and asks for the reload that writes the report", function()
-		SlashCmdList.QUICKFOODBAR("selftest")
+		SlashCmdList.QUICKCONSUMBAR("selftest")
 		assert.equals(1, reloads)
-		assert.is_nil(QuickFoodBarSelfTest.last)
+		assert.is_nil(QuickConsumBarSelfTest.last)
 		Start() -- the reload
 		assert.equals(1, reloads) -- the client blocks ReloadUI from a timer: the player confirms it
-		assert.truthy(popup.text:find(QuickFoodBarSelfTest.last.summary, 1, true))
+		assert.truthy(popup.text:find(QuickConsumBarSelfTest.last.summary, 1, true))
 		Accept()
 		assert.equals(2, reloads)
-		assert.equals(1, QuickFoodBarSelfTest.run)
+		assert.equals(1, QuickConsumBarSelfTest.run)
 		for _, check in ipairs(ns.SelfTest.list) do
 			assert.truthy(ResultFor(check.name), "no result for " .. check.name)
 		end
@@ -84,39 +84,39 @@ describe("self-test in the client", function()
 	end)
 
 	it("runs once per request: the reload after a run does not start another", function()
-		SlashCmdList.QUICKFOODBAR("selftest")
+		SlashCmdList.QUICKCONSUMBAR("selftest")
 		Start()
 		Accept()
 		Start()
 		assert.is_nil(popup)
 		assert.equals(2, reloads)
-		assert.equals(1, QuickFoodBarSelfTest.run)
+		assert.equals(1, QuickConsumBarSelfTest.run)
 	end)
 
 	it("does not run on a plain reload", function()
 		Start()
 		assert.equals(0, reloads)
-		assert.is_nil(QuickFoodBarSelfTest.last)
+		assert.is_nil(QuickConsumBarSelfTest.last)
 	end)
 
 	local function Boom()
 		ns.App.OnBinding = function() error("boom", 0) end
-		QuickFoodBar_OnBinding("down")
+		QuickConsumBar_OnBinding("down")
 	end
 
 	it("saves the errors the addon reported this session", function()
 		Boom()
 		local found = false
-		for _, e in ipairs(QuickFoodBarSelfTest.errors) do found = found or e.message:find("boom", 1, true) ~= nil end
+		for _, e in ipairs(QuickConsumBarSelfTest.errors) do found = found or e.message:find("boom", 1, true) ~= nil end
 		assert.is_true(found)
 	end)
 
 	it("fails the errors check with the errors of the session it runs in", function()
 		Boom() -- the session before the reload does not count
-		SlashCmdList.QUICKFOODBAR("selftest")
+		SlashCmdList.QUICKCONSUMBAR("selftest")
 		Start()
 		assert.is_true(ResultFor("errors").ok)
-		SlashCmdList.QUICKFOODBAR("selftest")
+		SlashCmdList.QUICKCONSUMBAR("selftest")
 		Start(Boom)
 		assert.is_false(ResultFor("errors").ok)
 		assert.truthy(table.concat(ResultFor("errors").problems, "\n"):find("boom", 1, true))
@@ -125,7 +125,7 @@ describe("self-test in the client", function()
 	it("waits for reference items that load late, but not for ever", function()
 		local function Run(looksNeeded)
 			local looks = 0
-			SlashCmdList.QUICKFOODBAR("selftest")
+			SlashCmdList.QUICKCONSUMBAR("selftest")
 			Start(function()
 				ns.Diagnostics.TextItems = function() return { 2 } end
 				ns.Diagnostics.ItemTexts = function(id)
@@ -143,7 +143,7 @@ describe("self-test in the client", function()
 	it("holds only the items the list can show against the effect table", function()
 		local OTHER = 8 -- Night Dragon's Breath and the grog are consumables, but not food to the client
 		local function Run(subClassID)
-			SlashCmdList.QUICKFOODBAR("selftest")
+			SlashCmdList.QUICKCONSUMBAR("selftest")
 			Start(function()
 				ns.Diagnostics.TextItems = function() return { 2 } end
 				ns.Diagnostics.ItemTexts = function(id)
@@ -158,12 +158,12 @@ describe("self-test in the client", function()
 	end)
 
 	it("with shots, takes one screenshot per style and keeps the player's style", function()
-		local style = QuickFoodBarDB.style
-		SlashCmdList.QUICKFOODBAR("selftest shots")
+		local style = QuickConsumBarDB.style
+		SlashCmdList.QUICKCONSUMBAR("selftest shots")
 		Start()
 		assert.equals(#ns.Skins.ORDER, screenshots)
-		assert.equals(#ns.Skins.ORDER, #QuickFoodBarSelfTest.last.shots)
-		assert.equals(style, QuickFoodBarDB.style)
+		assert.equals(#ns.Skins.ORDER, #QuickConsumBarSelfTest.last.shots)
+		assert.equals(style, QuickConsumBarDB.style)
 		assert.is_false(ns.App.view:IsShown())
 	end)
 end)

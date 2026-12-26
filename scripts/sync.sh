@@ -6,10 +6,10 @@
 set -euo pipefail
 . "$(dirname "$0")/env.sh"
 require_wow
-SRC="$ROOT/QuickFoodBar/"
+SRC="$ROOT/QuickConsumBar/"
 ADDONS="$FOREVER/Interface/AddOns"
 [[ -d "$ADDONS" ]] || die "no AddOns folder: $ADDONS (start the game once to make it)."
-DEST="$ADDONS/QuickFoodBar/"
+DEST="$ADDONS/QuickConsumBar/"
 
 sync() {
 	if command -v rsync >/dev/null; then

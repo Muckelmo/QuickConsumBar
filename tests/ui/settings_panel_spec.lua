@@ -46,7 +46,7 @@ local function InstallSettings()
 		return { kind = "header", name = name, tooltip = tooltip }
 	end
 	CreateKeybindingEntryInitializer = function() error("taints Blizzard's settings") end
-	BINDING_NAME_QUICKFOODBAR_OPEN = "Show consumables"
+	BINDING_NAME_QUICKCONSUMBAR_OPEN = "Show consumables"
 	MinimalSliderWithSteppersMixin = { Label = { Right = "Right" } }
 	return panel
 end
@@ -95,7 +95,7 @@ end
 local function Uninstall()
 	Settings, CreateSettingsButtonInitializer, CreateKeybindingEntryInitializer = nil, nil, nil
 	CreateSettingsListSectionHeaderInitializer = nil
-	BINDING_NAME_QUICKFOODBAR_OPEN, MinimalSliderWithSteppersMixin = nil, nil
+	BINDING_NAME_QUICKCONSUMBAR_OPEN, MinimalSliderWithSteppersMixin = nil, nil
 end
 
 describe("SettingsPanel.Register", function()

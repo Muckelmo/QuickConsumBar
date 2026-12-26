@@ -29,7 +29,7 @@ describe("effect table", function()
 	local PIE = 1248384 -- 294 health over 21 sec, 10 sec eating, 3 Strength for 15 min, 5% XP
 
 	it("is what the harvested English texts give (run scripts/harvest.sh enUS, or effect_data.lua)", function()
-		local f = io.open("QuickFoodBar/core/effect/EffectData.lua", "rb")
+		local f = io.open("QuickConsumBar/core/effect/EffectData.lua", "rb")
 		local committed = f:read("*a")
 		f:close()
 		assert.is_true(committed == dofile("scripts/effect_data.lua").Generate(), "EffectData.lua is not up to date")

@@ -1,10 +1,10 @@
--- Self-test in the real client, for development: "/qfb selftest" reloads the UI (so the newest synced
+-- Self-test in the real client, for development: "/qcb selftest" reloads the UI (so the newest synced
 -- code runs), runs every SelfTest check a moment after login, keeps the report and asks for a second
 -- reload (a popup: the client blocks ReloadUI from a timer). The client writes saved variables to
--- disk only on a reload or logout, so after that reload scripts/selftest.sh can read the report. "/qfb selftest shots" also opens the list in each style and
+-- disk only on a reload or logout, so after that reload scripts/selftest.sh can read the report. "/qcb selftest shots" also opens the list in each style and
 -- takes a screenshot of it.
 --
--- QuickFoodBarSelfTest (saved variables): {
+-- QuickConsumBarSelfTest (saved variables): {
 --   pending = { shots } while a run waits for the reload,
 --   run = how many runs have finished, last = the newest report (see Diagnostics.Finish),
 --   errors = errors the addon reported in the session that wrote the file (any reload saves them),
@@ -31,15 +31,15 @@ function Diagnostics.LogError(err)
 		stack = debugstack and debugstack(3) or nil }
 end
 
--- PLAYER_LOGIN: saved variables are loaded. Returns the table to keep in QuickFoodBarSelfTest.
+-- PLAYER_LOGIN: saved variables are loaded. Returns the table to keep in QuickConsumBarSelfTest.
 function Diagnostics.Init(db)
 	saved = db or {}
 	saved.errors = errors -- this session's errors; the last session's are gone once the file is read
 	return saved
 end
 
--- "/qfb locale esES": show the list as a client in that language does, until the next reload or
--- "/qfb locale". The client's own texts stay: a language without a parser pack takes its effects from
+-- "/qcb locale esES": show the list as a client in that language does, until the next reload or
+-- "/qcb locale". The client's own texts stay: a language without a parser pack takes its effects from
 -- the table, so the way it reads them is the real one.
 function Diagnostics.Preview(locale)
 	local own = GetLocale and GetLocale() or ns.EffectLanguages.DEFAULT
@@ -47,7 +47,7 @@ function Diagnostics.Preview(locale)
 	if not locale then
 		print(ns.TITLE .. ": effects in the client's language (" .. own .. ").")
 	elseif ns.EffectLanguages.labels[locale] or locale == ns.EffectLanguages.DEFAULT then
-		print(ns.TITLE .. ": effects as in " .. locale .. ". /qfb locale or a reload goes back.")
+		print(ns.TITLE .. ": effects as in " .. locale .. ". /qcb locale or a reload goes back.")
 	else
 		print(ns.TITLE .. ": effects as in " .. locale .. ", which has no labels: English ones. Labels: "
 			.. table.concat(Diagnostics.Locales(), ", ") .. ".")
@@ -61,7 +61,7 @@ function Diagnostics.Locales()
 	return locales
 end
 
--- "/qfb selftest [shots]": run after a reload.
+-- "/qcb selftest [shots]": run after a reload.
 function Diagnostics.Request(shots)
 	saved.pending = { shots = shots or false }
 	print(ns.TITLE .. ": reloading to run the self-test.")
@@ -140,16 +140,16 @@ end
 function Diagnostics.AskReload(text)
 	print(text .. " Reload to save it (/reload).")
 	if StaticPopupDialogs and StaticPopup_Show then
-		StaticPopupDialogs.QUICKFOODBAR_SAVE = {
+		StaticPopupDialogs.QUICKCONSUMBAR_SAVE = {
 			text = "%s\n\nReload to save it?", button1 = "Reload", button2 = "Later",
 			OnAccept = function() ReloadUI() end,
 			timeout = 0, whileDead = true, hideOnEscape = true, enterClicksFirstButton = true, preferredIndex = 3,
 		}
-		StaticPopup_Show("QUICKFOODBAR_SAVE", text)
+		StaticPopup_Show("QUICKCONSUMBAR_SAVE", text)
 	end
 end
 
--- The saved variables table (QuickFoodBarSelfTest), for the other development tools.
+-- The saved variables table (QuickConsumBarSelfTest), for the other development tools.
 function Diagnostics.Saved()
 	return saved
 end
@@ -716,7 +716,7 @@ SelfTest.Add("table", function(t)
 	for _, kind in ipairs({ "stale", "unknown", "differs" }) do
 		for _, entry in ipairs(t.data[kind]) do
 			t:Fail("effect table out of date (" .. kind .. "): " .. entry.id .. " " .. tostring(entry.name)
-				.. ": /qfb harvest restart in the English client, then scripts/harvest.sh enUS")
+				.. ": /qcb harvest restart in the English client, then scripts/harvest.sh enUS")
 		end
 	end
 end)

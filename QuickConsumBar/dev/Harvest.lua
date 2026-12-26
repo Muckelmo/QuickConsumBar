@@ -1,15 +1,15 @@
 -- Harvest, for development: the Use text of every food and drink item, in the client's language, as
 -- test data for the language packs (scripts/harvest.sh writes it to tests/fixtures/).
 --
--- "/qfb harvest" finds the items in the client's own item data (GetItemInfoInstant asks the server
+-- "/qcb harvest" finds the items in the client's own item data (GetItemInfoInstant asks the server
 -- nothing), then loads their tooltips and spells a few at a time (about 50 items a second, so the
 -- server is never flooded) and asks for the reload that writes the result to disk. A reload before
--- the end keeps what is done: "/qfb harvest" again goes on from there and tries the missing items
--- again. "/qfb harvest restart" starts over for this language.
+-- the end keeps what is done: "/qcb harvest" again goes on from there and tries the missing items
+-- again. "/qcb harvest restart" starts over for this language.
 --
--- QuickFoodBarSelfTest.harvest[locale] = {
+-- QuickConsumBarSelfTest.harvest[locale] = {
 --   client = "1.60.1 build 71542", done = true once every item is in,
---   started = time() of the last "/qfb harvest" (scripts/harvest.sh --wait takes only a newer one),
+--   started = time() of the last "/qcb harvest" (scripts/harvest.sh --wait takes only a newer one),
 --   items = { [itemID] = { name, use = Items.EffectText, spellID, spell = spell description } },
 --   missing = { [itemID] = true } for items whose Use line never loaded (their spell text is kept),
 -- }
@@ -105,7 +105,7 @@ local function Load(store, ids, done)
 	Tick()
 end
 
--- "/qfb harvest [restart]".
+-- "/qcb harvest [restart]".
 function Harvest.Start(restart)
 	if running then
 		Say("already running.")

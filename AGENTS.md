@@ -1,15 +1,15 @@
 # AGENTS.md
 
-WoW addon for the WoW Forever client. The addon lives in `QuickFoodBar/`; the repo root is tooling only.
+WoW addon for the WoW Forever client. The addon lives in `QuickConsumBar/`; the repo root is tooling only.
 
 - Layers: `core/` is pure Lua (no WoW API), `adapters/` reads the WoW API, `ui/` draws, `App.lua` holds use cases, `dev/` the in-game self-test and harvest (development tools), `Main.lua` wires WoW.
   Inside a layer, files sit in feature folders (`core/effect/`, `core/effect/lang/`, `core/list/`).
   File names stay unique: specs load modules by name (`Addon.Load({ "EffectParser" })`), so moving a
   file changes `Load.xml`, not the tests.
 - Run `scripts/test.sh` before you commit. Do not change existing tests or `tests/pinned/` unless the user asks.
-- After changing `QuickFoodBar/`, run `scripts/sync.sh` so the user can test it in game.
+- After changing `QuickConsumBar/`, run `scripts/sync.sh` so the user can test it in game.
 - To see a change in the real client, use the self-test loop (`.claude/skills/wow-selftest/SKILL.md`):
-  the user types `/qfb selftest` and you read the report with `scripts/selftest.sh`. Don't ask the
+  the user types `/qcb selftest` and you read the report with `scripts/selftest.sh`. Don't ask the
   user to copy output back.
 - Machine paths live in `.env` (see `.env.example`), never in scripts.
 - Where knowledge goes: a client or game rule goes into the fakes or a spec first, so breaking it

@@ -4,7 +4,7 @@ local _, ns = ...
 local Setup = {}
 ns.Setup = Setup
 
-Setup.BINDING = "QUICKFOODBAR_OPEN"
+Setup.BINDING = "QUICKCONSUMBAR_OPEN"
 
 -- The first key bound to the list, or nil.
 function Setup.Key()

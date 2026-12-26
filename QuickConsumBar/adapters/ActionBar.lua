@@ -1,4 +1,4 @@
--- The action bar button: a macro running "/qfb toggle", which the player drops into an action bar
+-- The action bar button: a macro running "/qcb toggle", which the player drops into an action bar
 -- slot. Addons cannot put their own buttons on Blizzard's bars; macros they can.
 local addonName, ns = ...
 
@@ -6,7 +6,7 @@ local ActionBar = {}
 ns.ActionBar = ActionBar
 
 ActionBar.MACRO_NAME = addonName
-ActionBar.MACRO_BODY = "/qfb toggle"
+ActionBar.MACRO_BODY = "/qcb toggle"
 ActionBar.MACRO_ICON = "INV_Misc_Food_15" -- a chicken leg
 ActionBar.SLICE = 2000 -- frames per step of the warm-up walk (about 3 ms in the client)
 ActionBar.SLOTS = 180 -- action slots a player can place a macro in

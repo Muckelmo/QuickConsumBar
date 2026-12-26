@@ -1,4 +1,4 @@
--- Options > AddOns > QuickFoodBar.
+-- Options > AddOns > QuickConsumBar.
 --
 -- The keybind row is a button that opens Blizzard's Keybindings page. Never use
 -- CreateKeybindingEntryInitializer here: from addon code it taints the settings list, and then
@@ -8,7 +8,7 @@ local _, ns = ...
 local SettingsPanel = {}
 ns.SettingsPanel = SettingsPanel
 
-SettingsPanel.BINDING = "QUICKFOODBAR_OPEN"
+SettingsPanel.BINDING = "QUICKCONSUMBAR_OPEN"
 
 SettingsPanel.SLIDE_STEP_MIN, SettingsPanel.SLIDE_STEP_MAX, SettingsPanel.SLIDE_STEP_STEP = 10, 80, 2
 
@@ -141,12 +141,12 @@ function SettingsPanel.Register(db)
 		"How the list works, in a few lines.")
 	Button(main, _G["BINDING_NAME_" .. SettingsPanel.BINDING], "Set keybind", OpenKeybindings,
 		"Opens Keybindings. Hold the key to show the list; release it to close.")
-	Dropdown(main, "QuickFoodBar_KeyMode", "keyMode", "Key behaviour", SettingsPanel.KEY_MODES,
+	Dropdown(main, "QuickConsumBar_KeyMode", "keyMode", "Key behaviour", SettingsPanel.KEY_MODES,
 		"Hold: the list shows while you hold the key.\n\nPress once: a press opens the list and it stays open; a click outside the list (it still reaches the world), a right-click on a row, Escape or the key again closes it. Left-click on a row uses it in both.")
 	Button(main, "Action bar button", "Put on action bar", PickUpActionButton,
-		"Puts a QuickFoodBar macro on your cursor: drop it on an action bar slot. Pressing the slot opens the list next to it; pressing it again closes it. Uses one account macro slot.")
+		"Puts a QuickConsumBar macro on your cursor: drop it on an action bar slot. Pressing the slot opens the list next to it; pressing it again closes it. Uses one account macro slot.")
 	Header(main, "Look")
-	Dropdown(main, "QuickFoodBar_Style", "style", "Style", SettingsPanel.STYLES,
+	Dropdown(main, "QuickConsumBar_Style", "style", "Style", SettingsPanel.STYLES,
 		"Blizzlike: one Blizzard panel, like the game's own windows.\n\nNeutral: separate dark brown rows with gold.\n\nHypermodern: floating slim rows with effect chips and a cyan accent.\n\nShows the next time the list opens.")
 
 	Settings.RegisterAddOnCategory(mainCategory)
@@ -154,14 +154,14 @@ function SettingsPanel.Register(db)
 
 	-- Consumables: what the list shows besides food and drink. Every default works without a visit.
 	local items = Child("Consumables")
-	local buffRow = Checkbox(items, "QuickFoodBar_BuffItems", "buffItems", "Elixirs, scrolls and weapon items",
+	local buffRow = Checkbox(items, "QuickConsumBar_BuffItems", "buffItems", "Elixirs, scrolls and weapon items",
 		"On: the list also shows elixirs, flasks, scrolls and items for your weapon (sharpening stones, oils), before your food and drink. Off: food and drink only.")
 	local buffRows = {
-		Checkbox(items, "QuickFoodBar_Potions", "potions", "Potions and bandages",
+		Checkbox(items, "QuickConsumBar_Potions", "potions", "Potions and bandages",
 			"On: potions and bandages are listed too, after the food and drink."),
-		Checkbox(items, "QuickFoodBar_HideActiveBuffs", "hideActiveBuffs", "Leave out buffs I already have",
+		Checkbox(items, "QuickConsumBar_HideActiveBuffs", "hideActiveBuffs", "Leave out buffs I already have",
 			"On: an elixir, scroll or weapon item is left out while its buff, or a stronger buff of the same kind, is on you. So the list shows what is missing. Off: everything in your bags is listed."),
-		Dropdown(items, "QuickFoodBar_BuffRole", "buffRole", "Buffs for", SettingsPanel.BUFF_ROLES,
+		Dropdown(items, "QuickConsumBar_BuffRole", "buffRole", "Buffs for", SettingsPanel.BUFF_ROLES,
 			"Which buff items the list shows.\n\nMy class: what your class has a use for.\n\nPhysical, Caster: choose it yourself.\n\nEverything: no filter."),
 	}
 	-- Indented under the first row, and greyed out while it is off.
@@ -174,15 +174,15 @@ function SettingsPanel.Register(db)
 	-- Advanced: how the list opens and picks, and text details. Every default works without a visit.
 	local advanced = Child("Advanced")
 	Header(advanced, "Open the list")
-	Dropdown(advanced, "QuickFoodBar_OpenAt", "openAt", "List position on screen", SettingsPanel.OPEN_AT,
-		"Follow the mouse: the strongest item opens under the cursor.\n\nFixed spot: the list opens at one spot, the middle of the screen until you move it. To move it, open Edit Mode (Game Menu > Edit Mode) and drag the QuickFoodBar box.")
-	Checkbox(advanced, "QuickFoodBar_Instant", "instant", "Show instantly",
+	Dropdown(advanced, "QuickConsumBar_OpenAt", "openAt", "List position on screen", SettingsPanel.OPEN_AT,
+		"Follow the mouse: the strongest item opens under the cursor.\n\nFixed spot: the list opens at one spot, the middle of the screen until you move it. To move it, open Edit Mode (Game Menu > Edit Mode) and drag the QuickConsumBar box.")
+	Checkbox(advanced, "QuickConsumBar_Instant", "instant", "Show instantly",
 		"On: the list shows and hides at once, with no animation. Off: it fades in and out.")
 	Header(advanced, "Pick an item")
-	local modeRow = Dropdown(advanced, "QuickFoodBar_SelectMode", "selectMode", "Selection", SettingsPanel.SELECT_MODES,
+	local modeRow = Dropdown(advanced, "QuickConsumBar_SelectMode", "selectMode", "Selection", SettingsPanel.SELECT_MODES,
 		"Free cursor: point at a row and click it.\n\nSlide select: move the mouse up or down to highlight an item. Click anywhere on screen to use the highlighted item. Release the key to cancel.")
 	if Settings.CreateSlider then
-		local step = Register(advanced.category, "QuickFoodBar_SlideStep", "slideStep", Settings.VarType.Number,
+		local step = Register(advanced.category, "QuickConsumBar_SlideStep", "slideStep", Settings.VarType.Number,
 			"Slide distance")
 		local options = Settings.CreateSliderOptions(SettingsPanel.SLIDE_STEP_MIN, SettingsPanel.SLIDE_STEP_MAX,
 			SettingsPanel.SLIDE_STEP_STEP)
@@ -195,15 +195,15 @@ function SettingsPanel.Register(db)
 		end
 	end
 	Header(advanced, "Text")
-	Checkbox(advanced, "QuickFoodBar_FullEffectText", "fullEffectText", "Show full effect text",
+	Checkbox(advanced, "QuickConsumBar_FullEffectText", "fullEffectText", "Show full effect text",
 		"Off: a short summary under each item name, like \"875 HP (32/s) · +12 Sta/Spi\". On: the whole effect text.")
-	Checkbox(advanced, "QuickFoodBar_DimWhenFull", "dimWhenFull", "Grey out wasted food and drink",
+	Checkbox(advanced, "QuickConsumBar_DimWhenFull", "dimWhenFull", "Grey out wasted food and drink",
 		"Grey out food and drink that would be wasted at full health or mana.")
 
 	-- Style: options of one style each, greyed out unless that style is chosen.
 	local style = Child("Style")
 	Header(style, "Blizzlike")
-	local variantRow = Dropdown(style, "QuickFoodBar_BlizzlikeVariant", "blizzlikeVariant", "Blizzlike look",
+	local variantRow = Dropdown(style, "QuickConsumBar_BlizzlikeVariant", "blizzlikeVariant", "Blizzlike look",
 		SettingsPanel.BLIZZLIKE_VARIANTS, "Which Blizzard window the Blizzlike style looks like. Only for the Blizzlike style.\n\nShows the next time the list opens.")
 	-- Greyed out unless Style is Blizzlike.
 	if variantRow and variantRow.AddModifyPredicate then
@@ -211,7 +211,7 @@ function SettingsPanel.Register(db)
 	end
 
 	Header(style, "Hypermodern")
-	local accentRow = Dropdown(style, "QuickFoodBar_AccentColor", "accentColor", "Accent colour", SettingsPanel.ACCENTS,
+	local accentRow = Dropdown(style, "QuickConsumBar_AccentColor", "accentColor", "Accent colour", SettingsPanel.ACCENTS,
 		"The Hypermodern highlight colour: the hovered row, the active tab and the hotkey. Only for the Hypermodern style.\n\nShows the next time the list opens.")
 	-- The accent choice, also on the open page.
 	local function SetAccent(choice)
@@ -241,7 +241,7 @@ function SettingsPanel.Register(db)
 
 	-- Debug: for checking the addon, out of the way of normal use.
 	local debug = Child("Debug")
-	Checkbox(debug, "QuickFoodBar_DebugEffectTexts", "debugEffectTexts", "Debug: sample effect texts",
+	Checkbox(debug, "QuickConsumBar_DebugEffectTexts", "debugEffectTexts", "Debug: sample effect texts",
 		"On: the list shows sample items with known effect texts (one plain, then the hard wordings and two half-loaded ones) instead of your bags, to check how the effect text is read. Clicking a row still uses that item if it is in your bags. Turn off for normal use.")
 	debug.layout:AddInitializer(CreateSettingsButtonInitializer("First-use window", "Reset first time window",
 		function()

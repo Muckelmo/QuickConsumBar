@@ -1,11 +1,15 @@
-# QuickFoodBar
+# QuickConsumBar
 
 A small addon for the WoW Forever client. Hold a key, and the food and drink in your bags show up
 in a list at the mouse. Click one, or press 1-9, to eat or drink it.
 
-![QuickFoodBar: hold a key, pick food or drink at the mouse](screens/demo.gif)
+![QuickConsumBar: hold a key, pick food or drink at the mouse](screens/demo.gif)
 
-![QuickFoodBar in the Blizzlike, Neutral and Modern styles](screens/summary.png)
+![QuickConsumBar in the Blizzlike, Neutral and Modern styles](screens/summary.png)
+
+QuickConsumBar is a fork of [QuickFoodBar](https://github.com/Martenere/QuickFoodBar) by Marten
+Elfving. The list, its styles, the effect texts and the tooling are his work. This fork adds the
+buff items: elixirs, scrolls and weapon items that are left out while their buff is on you.
 
 ## Why
 
@@ -34,22 +38,22 @@ can stay as they are.
 
 ## Install
 
-Download the newest `QuickFoodBar-<version>.zip` from
-[Releases](https://github.com/Martenere/QuickFoodBar/releases).
+Download the newest `QuickConsumBar-<version>.zip` from
+[Releases](https://github.com/Muckelmo/QuickConsumBar/releases).
 
 Unzip it into `World of Warcraft/_forever_/Interface/AddOns/`. You should get
-`AddOns/QuickFoodBar/QuickFoodBar.toc`.
+`AddOns/QuickConsumBar/QuickConsumBar.toc`.
 
-If you get an extra folder, such as `AddOns/QuickFoodBar-0.1.0/QuickFoodBar/`, the game does not
-see the addon. Move the inner `QuickFoodBar` folder up one level into `AddOns/`, and delete the
-empty `QuickFoodBar-0.1.0` folder.
+If you get an extra folder, such as `AddOns/QuickConsumBar-0.1.0/QuickConsumBar/`, the game does not
+see the addon. Move the inner `QuickConsumBar` folder up one level into `AddOns/`, and delete the
+empty `QuickConsumBar-0.1.0` folder.
 
-Start the game. A welcome window helps you set a key or an action bar button. `/qfb help` shows a
-short overview. The settings are in Options > AddOns > QuickFoodBar.
+Start the game. A welcome window helps you set a key or an action bar button. `/qcb help` shows a
+short overview. The settings are in Options > AddOns > QuickConsumBar.
 
 ## Development
 
-The addon is in `QuickFoodBar/`. The repo root holds the tooling. The tests need Lua 5.1.
+The addon is in `QuickConsumBar/`. The repo root holds the tooling. The tests need Lua 5.1.
 
 ```sh
 scripts/test.sh                          # run the tests

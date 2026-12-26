@@ -1,7 +1,7 @@
--- Write the harvested Use texts (see QuickFoodBar/dev/Harvest.lua) as a test fixture.
--- Usage: lua5.1 scripts/harvest_export.lua <SavedVariables/QuickFoodBar.lua> list
+-- Write the harvested Use texts (see QuickConsumBar/dev/Harvest.lua) as a test fixture.
+-- Usage: lua5.1 scripts/harvest_export.lua <SavedVariables/QuickConsumBar.lua> list
 --          prints the harvested locales: "<locale> <done 1/0> <started: time() of the last run>"
---        lua5.1 scripts/harvest_export.lua <SavedVariables/QuickFoodBar.lua> <locale> <out.lua>
+--        lua5.1 scripts/harvest_export.lua <SavedVariables/QuickConsumBar.lua> <locale> <out.lua>
 --          writes tests/fixtures/effect_texts_<locale>.lua-style data and prints a summary
 
 local file, locale, out = arg[1], arg[2], arg[3]
@@ -11,7 +11,7 @@ local env = {}
 local chunk = assert(loadfile(file))
 setfenv(chunk, env)
 assert(pcall(chunk))
-local harvests = (env.QuickFoodBarSelfTest or {}).harvest or {}
+local harvests = (env.QuickConsumBarSelfTest or {}).harvest or {}
 
 if locale == "list" then
 	for name, harvest in pairs(harvests) do
@@ -22,7 +22,7 @@ end
 
 local harvest = harvests[locale]
 if not harvest then
-	io.stderr:write("No harvest for " .. tostring(locale) .. ". In game, with that client language: /qfb harvest\n")
+	io.stderr:write("No harvest for " .. tostring(locale) .. ". In game, with that client language: /qcb harvest\n")
 	os.exit(2)
 end
 
@@ -32,7 +32,7 @@ table.sort(ids)
 
 local lines = {
 	"-- Use texts of every food and drink item in the WoW Forever client (" .. locale .. ", " .. tostring(harvest.client) .. ").",
-	"-- Written by scripts/harvest.sh from /qfb harvest: do not edit by hand, harvest again.",
+	"-- Written by scripts/harvest.sh from /qcb harvest: do not edit by hand, harvest again.",
 	"-- text: the Use text as Items.EffectText returns it; nil when the item has none.",
 	"-- spell: the spell description, only where the tooltip's Use line never loaded (missing = true).",
 	"-- spellID: the item's Use spell, the key of core/effect/EffectData.lua.",
@@ -63,4 +63,4 @@ local f = assert(io.open(out, "wb"))
 f:write(table.concat(lines, "\n"), "\n")
 f:close()
 print(string.format("%s: %d items, %d with a Use text, %d missing%s -> %s", locale, #ids, withText, missing,
-	harvest.done and "" or " (not finished: run /qfb harvest again)", out))
+	harvest.done and "" or " (not finished: run /qcb harvest again)", out))

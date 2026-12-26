@@ -1,4 +1,4 @@
--- Make QuickFoodBar/core/buff/BuffData.lua from the game's public data tables (wago.tools CSV exports,
+-- Make QuickConsumBar/core/buff/BuffData.lua from the game's public data tables (wago.tools CSV exports,
 -- downloaded by scripts/buff_data.sh into a folder). Run by that script; Lua 5.1.
 -- Usage: lua5.1 scripts/buff_data.lua <folder with the CSV files> <output file> [report]
 --   report: print what could not be mapped (aura types without a stat) instead of writing the file.

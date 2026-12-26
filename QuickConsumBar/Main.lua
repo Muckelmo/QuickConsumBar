@@ -3,8 +3,8 @@
 -- (scripts/package.sh): everything here works without them.
 local _, ns = ...
 
-BINDING_HEADER_QUICKFOODBAR = ns.TITLE
-BINDING_NAME_QUICKFOODBAR_OPEN = "Show consumables"
+BINDING_HEADER_QUICKCONSUMBAR = ns.TITLE
+BINDING_NAME_QUICKCONSUMBAR_OPEN = "Show consumables"
 
 -- Read effect texts, and label them, in the client's language (the reference language when it has
 -- no pack).
@@ -43,7 +43,7 @@ end)), Blocked, NextFrame)
 local onBinding = Guarded(function(keystate) ns.App.OnBinding(keystate) end)
 
 -- Called from Bindings.xml.
-function QuickFoodBar_OnBinding(keystate)
+function QuickConsumBar_OnBinding(keystate)
 	onBinding(keystate)
 end
 
@@ -101,9 +101,9 @@ local warmed = false
 local handlers = {
 	-- Saved variables and Bindings.xml are loaded by now.
 	PLAYER_LOGIN = function()
-		QuickFoodBarDB = ns.Options.Init(QuickFoodBarDB)
-		if ns.Diagnostics then QuickFoodBarSelfTest = ns.Diagnostics.Init(QuickFoodBarSelfTest) end
-		ns.SettingsPanel.Register(QuickFoodBarDB)
+		QuickConsumBarDB = ns.Options.Init(QuickConsumBarDB)
+		if ns.Diagnostics then QuickConsumBarSelfTest = ns.Diagnostics.Init(QuickConsumBarSelfTest) end
+		ns.SettingsPanel.Register(QuickConsumBarDB)
 		ns.EditModeAnchor.Register()
 	end,
 	BAG_UPDATE_DELAYED = function() ns.App.OnBagsChanged() end,
@@ -150,8 +150,8 @@ listFrame:HookScript("OnHide", function()
 	ListenPlayer(LIST_PLAYER_EVENTS, false)
 end)
 
--- /qfb dump: print class and subclass of every consumable in the bags.
--- /qfb export [itemID ...]: tooltip text of the food and drink in the bags, the spot-check items and
+-- /qcb dump: print class and subclass of every consumable in the bags.
+-- /qcb export [itemID ...]: tooltip text of the food and drink in the bags, the spot-check items and
 -- any IDs given, in a copyable box. For checking the effect parser against the real client.
 local function IsFood(slot) return ns.Categories.Matches(ns.Categories.FOOD, slot) end
 local function Never() return false end -- class and subclass only: no item data to load
@@ -177,7 +177,7 @@ local function Export(msg)
 		local lines = ns.Items.TooltipLines(id)
 		if not lines then
 			loading = loading + 1
-			out[#out + 1] = "(loading: run /qfb export again)"
+			out[#out + 1] = "(loading: run /qcb export again)"
 		else
 			for _, line in ipairs(lines) do
 				out[#out + 1] = line
@@ -187,14 +187,14 @@ local function Export(msg)
 			end
 		end
 	end
-	if loading > 0 then print(ns.TITLE .. ": " .. loading .. " items still loading; run /qfb export again in a moment.") end
+	if loading > 0 then print(ns.TITLE .. ": " .. loading .. " items still loading; run /qcb export again in a moment.") end
 	ns.ExportBox.Show(table.concat(out, "\n"))
 end
 
-SLASH_QUICKFOODBAR1 = "/qfb"
+SLASH_QUICKCONSUMBAR1 = "/qcb"
 local toggle = Guarded(function() ns.App.Toggle() end)
 
-SlashCmdList.QUICKFOODBAR = function(msg)
+SlashCmdList.QUICKCONSUMBAR = function(msg)
 	if msg == "help" then
 		ns.HelpBox.Show(ns.SettingsPanel.HOW_TO)
 	elseif msg == "toggle" then
@@ -218,6 +218,6 @@ SlashCmdList.QUICKFOODBAR = function(msg)
 			end
 		end
 	else
-		print(ns.TITLE .. ": set the key in Options > AddOns > " .. ns.TITLE .. " or Options > Keybindings. /qfb help shows a quick overview. /qfb dump lists consumables. /qfb export [itemIDs] shows tooltip texts to copy.")
+		print(ns.TITLE .. ": set the key in Options > AddOns > " .. ns.TITLE .. " or Options > Keybindings. /qcb help shows a quick overview. /qcb dump lists consumables. /qcb export [itemIDs] shows tooltip texts to copy.")
 	end
 end

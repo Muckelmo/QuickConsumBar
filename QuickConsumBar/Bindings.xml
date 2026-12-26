@@ -1,0 +1,10 @@
+<Bindings>
+	<Binding name="QUICKCONSUMBAR_OPEN" category="BINDING_HEADER_QUICKCONSUMBAR" runOnUp="true">
+		QuickConsumBar_OnBinding(keystate)
+	</Binding>
+	<!--@debug@-->
+	<Binding name="QUICKCONSUMBAR_DEV" category="BINDING_HEADER_QUICKCONSUMBAR">
+		QuickConsumBar_OnDevBinding()
+	</Binding>
+	<!--@end-debug@-->
+</Bindings>

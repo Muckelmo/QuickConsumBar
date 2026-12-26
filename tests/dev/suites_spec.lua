@@ -2,7 +2,7 @@ local Addon = require("tests.helpers.addon")
 local FakeWoW = require("tests.helpers.fakewow")
 local FakeUI = require("tests.helpers.fakeui")
 
--- "/qfb selftest suites" through the whole addon, with a fake client that can reload and turn addons
+-- "/qcb selftest suites" through the whole addon, with a fake client that can reload and turn addons
 -- on or off per character: a change counts once saved, and an addon loads at a reload when it is on.
 describe("self-test in each UI suite", function()
 	local ns, reloads, popup, enabled, state, loaded, suites, known, characterFirst
@@ -58,14 +58,14 @@ describe("self-test in each UI suite", function()
 			IsAddOnLoaded = function(name) return loaded[name] or false end,
 		}
 		time, date = os.time, os.date
-		QuickFoodBarDB, QuickFoodBarSelfTest = nil, nil
+		QuickConsumBarDB, QuickConsumBarSelfTest = nil, nil
 		Start()
 	end)
 
 	after_each(function()
 		FakeUI.Uninstall()
 		FakeWoW.Uninstall()
-		Settings, CreateSettingsButtonInitializer, QuickFoodBarDB, QuickFoodBarSelfTest = nil, nil, nil, nil
+		Settings, CreateSettingsButtonInitializer, QuickConsumBarDB, QuickConsumBarSelfTest = nil, nil, nil, nil
 		ReloadUI, Screenshot, time, date, UnitName, UnitGUID, C_AddOns = nil, nil, nil, nil, nil, nil, nil
 		GetBindingKey, GetMacroIndexByName = nil, nil
 		StaticPopupDialogs, StaticPopup_Show = nil, nil
@@ -82,30 +82,30 @@ describe("self-test in each UI suite", function()
 		for _ = 1, 10 do
 			Start()
 			Accept()
-			if not QuickFoodBarSelfTest.suites then return end
+			if not QuickConsumBarSelfTest.suites then return end
 		end
 		error("the suite run never ended")
 	end
 
 	it("tests Blizzard's UI, then each installed suite alone, and puts the addons back", function()
-		SlashCmdList.QUICKFOODBAR("selftest suites")
+		SlashCmdList.QUICKCONSUMBAR("selftest suites")
 		RunToEnd()
 		local tested = {}
-		for _, report in ipairs(QuickFoodBarSelfTest.suitesLast) do
+		for _, report in ipairs(QuickConsumBarSelfTest.suitesLast) do
 			tested[#tested + 1] = report.suite
 			local expected = report.suite == ns.Suites.NONE and {} or { report.suite }
 			assert.same(expected, report.loaded, report.suite)
 		end
 		assert.same({ ns.Suites.NONE, "SuiteA", "SuiteB" }, tested)
 		assert.same({ SuiteA = true, SuiteB = false, Other = true }, enabled)
-		assert.equals(1, QuickFoodBarSelfTest.suitesRun)
+		assert.equals(1, QuickConsumBarSelfTest.suitesRun)
 	end)
 
 	it("fails a step whose suites did not switch", function()
 		C_AddOns.SaveAddOns = function() end -- the client ignores the change
-		SlashCmdList.QUICKFOODBAR("selftest suites")
+		SlashCmdList.QUICKCONSUMBAR("selftest suites")
 		RunToEnd()
-		for _, report in ipairs(QuickFoodBarSelfTest.suitesLast) do
+		for _, report in ipairs(QuickConsumBarSelfTest.suitesLast) do
 			if report.suite ~= "SuiteA" then
 				assert.is_true(report.failed > 0, report.suite)
 				assert.truthy(report.problems.switch, report.suite)
@@ -114,22 +114,22 @@ describe("self-test in each UI suite", function()
 	end)
 
 	it("puts the addons back when stopped halfway, and runs no more steps", function()
-		SlashCmdList.QUICKFOODBAR("selftest suites")
+		SlashCmdList.QUICKCONSUMBAR("selftest suites")
 		Start()
-		SlashCmdList.QUICKFOODBAR("selftest suites restore")
+		SlashCmdList.QUICKCONSUMBAR("selftest suites restore")
 		assert.same({ SuiteA = true, SuiteB = false, Other = true }, enabled)
 		Accept()
-		local runs = QuickFoodBarSelfTest.run
+		local runs = QuickConsumBarSelfTest.run
 		Start()
 		assert.is_nil(popup)
-		assert.equals(runs, QuickFoodBarSelfTest.run)
+		assert.equals(runs, QuickConsumBarSelfTest.run)
 	end)
 
 	it("switches the suites on a client that takes the character first, by name", function()
 		known, characterFirst = "Tester", true
-		SlashCmdList.QUICKFOODBAR("selftest suites")
+		SlashCmdList.QUICKCONSUMBAR("selftest suites")
 		RunToEnd()
-		for _, report in ipairs(QuickFoodBarSelfTest.suitesLast) do
+		for _, report in ipairs(QuickConsumBarSelfTest.suitesLast) do
 			assert.is_nil(report.problems.switch, report.suite)
 		end
 		assert.same({ SuiteA = true, SuiteB = false, Other = true }, enabled)
@@ -137,19 +137,19 @@ describe("self-test in each UI suite", function()
 
 	it("switches nothing when the client knows none of the character's names, and keeps what it tried", function()
 		known = "Nobody"
-		SlashCmdList.QUICKFOODBAR("selftest suites")
+		SlashCmdList.QUICKCONSUMBAR("selftest suites")
 		assert.equals(0, reloads)
 		assert.is_nil(popup)
-		assert.is_nil(QuickFoodBarSelfTest.suites)
+		assert.is_nil(QuickConsumBarSelfTest.suites)
 		assert.same({ SuiteA = true, SuiteB = false, Other = true }, enabled)
-		assert.truthy(QuickFoodBarSelfTest.suitesProbe)
+		assert.truthy(QuickConsumBarSelfTest.suitesProbe)
 	end)
 
 	it("says so and does not reload when no suite is installed", function()
 		suites = { "NotInstalled" }
 		ns.Suites.LIST = suites
-		SlashCmdList.QUICKFOODBAR("selftest suites")
+		SlashCmdList.QUICKCONSUMBAR("selftest suites")
 		assert.equals(0, reloads)
-		assert.is_nil(QuickFoodBarSelfTest.suites)
+		assert.is_nil(QuickConsumBarSelfTest.suites)
 	end)
 end)

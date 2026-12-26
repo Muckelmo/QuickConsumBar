@@ -1,6 +1,6 @@
 ---
 name: design
-description: Design a change to QuickFoodBar before any code is written - approach, a spike in the game when client behaviour is unknown, a neutral review of the plan, and a written brief for the build session. Use when the flow skill points here, or when the user asks to design, plan, spike or brief a feature.
+description: Design a change to QuickConsumBar before any code is written - approach, a spike in the game when client behaviour is unknown, a neutral review of the plan, and a written brief for the build session. Use when the flow skill points here, or when the user asks to design, plan, spike or brief a feature.
 argument-hint: <short-name-of-the-change>
 ---
 

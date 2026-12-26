@@ -29,8 +29,8 @@ describe("self-test cost checks", function()
 		GetMacroIndexByName = function() return 0 end
 		StaticPopupDialogs, StaticPopup_Show = {}, function() end
 		ReloadUI, time, date = function() end, os.time, os.date
-		QuickFoodBarDB = nil
-		QuickFoodBarSelfTest = { pending = { shots = false } } -- "/qfb selftest" asked for it before the reload
+		QuickConsumBarDB = nil
+		QuickConsumBarSelfTest = { pending = { shots = false } } -- "/qcb selftest" asked for it before the reload
 		ns = Addon.Load(Addon.LoadFiles())
 		FakeUI.Fire("PLAYER_LOGIN")
 		if breakIt then breakIt() end
@@ -40,13 +40,13 @@ describe("self-test cost checks", function()
 	after_each(function()
 		FakeUI.Uninstall()
 		FakeWoW.Uninstall()
-		Settings, CreateSettingsButtonInitializer, QuickFoodBarDB, QuickFoodBarSelfTest = nil, nil, nil, nil
+		Settings, CreateSettingsButtonInitializer, QuickConsumBarDB, QuickConsumBarSelfTest = nil, nil, nil, nil
 		ReloadUI, time, date, GetBindingKey, GetMacroIndexByName = nil, nil, nil, nil, nil
 		StaticPopupDialogs, StaticPopup_Show = nil, nil
 	end)
 
 	local function Result(name)
-		for _, result in ipairs(QuickFoodBarSelfTest.last.results) do
+		for _, result in ipairs(QuickConsumBarSelfTest.last.results) do
 			if result.name == name then return result end
 		end
 		error("no result for " .. name)

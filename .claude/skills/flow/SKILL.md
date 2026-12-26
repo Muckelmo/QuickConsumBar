@@ -1,6 +1,6 @@
 ---
 name: flow
-description: Which step of the work loop comes next for a change to QuickFoodBar (design, build or release). Use when the user starts a change that adds a concept or a setting, touches more than one layer, or depends on client behaviour nobody has checked, and there is no brief for it yet. Also when the user asks "what now" or "which skill".
+description: Which step of the work loop comes next for a change to QuickConsumBar (design, build or release). Use when the user starts a change that adds a concept or a setting, touches more than one layer, or depends on client behaviour nobody has checked, and there is no brief for it yet. Also when the user asks "what now" or "which skill".
 ---
 
 # The work loop

@@ -1,29 +1,29 @@
 ---
 name: wow-selftest
-description: Check QuickFoodBar in the real WoW Forever client without the player copying output back. Use after changing QuickFoodBar/ when a change must be seen in game (layout, real API, real tooltip texts, Lua errors), after a new client build, or when asked to "test in game", "run the selftest" or "check it in the client".
+description: Check QuickConsumBar in the real WoW Forever client without the player copying output back. Use after changing QuickConsumBar/ when a change must be seen in game (layout, real API, real tooltip texts, Lua errors), after a new client build, or when asked to "test in game", "run the selftest" or "check it in the client".
 ---
 
 # In-game self-test loop
 
-`/qfb selftest` runs checks inside the real client and saves the report in the addon's saved
+`/qcb selftest` runs checks inside the real client and saves the report in the addon's saved
 variables. `scripts/selftest.sh` reads that file. The player only types one command. You read the
 results and fix the code yourself.
 
 How it works: an addon cannot write files. The client writes saved variables only on a reload or
-logout. So `/qfb selftest` reloads (the newest synced code loads) and, 3 s after entering the
+logout. So `/qcb selftest` reloads (the newest synced code loads) and, 3 s after entering the
 world, runs the probe: it opens the list, sends it item-data bursts and opens it again, about 2 s
 in all, counting through wrappers that exist only during the probe (the list flashes open for that
 time). Then every check runs; `refresh`, `scan` and `tooltips` read the probe's numbers. Then it
 shows a popup: the player clicks Reload (or presses Enter), and the
 client writes the report to disk. A timer cannot reload by itself: the client allows `ReloadUI`
 only from a key press or click.
-Code: `QuickFoodBar/dev/Diagnostics.lua` (checks and flow), `QuickFoodBar/core/SelfTest.lua` (runner).
+Code: `QuickConsumBar/dev/Diagnostics.lua` (checks and flow), `QuickConsumBar/core/SelfTest.lua` (runner).
 
 ## Setup (once per machine)
 
 1. `.env` in the repo root, from `.env.example`: `WOW_DIR` (the folder that holds `_forever_`),
    and `LUA` if `lua5.1` is not on PATH. The scripts stop with a message when it is missing.
-2. `scripts/sync.sh`. The first install, and any change to `QuickFoodBar.toc`, needs a full
+2. `scripts/sync.sh`. The first install, and any change to `QuickConsumBar.toc`, needs a full
    client restart. A `/reload` is not enough. Ask the player for that restart once.
 
 ## The loop
@@ -32,8 +32,8 @@ Code: `QuickFoodBar/dev/Diagnostics.lua` (checks and flow), `QuickFoodBar/core/S
    faster than the game does.
 2. Run `scripts/check.sh` with a background shell, so you are told when it ends. It syncs
    (`scripts/sync.sh`) and then waits for the report (`scripts/selftest.sh --wait 900`).
-3. Ask the player to type `/qfb selftest` in game, then click Reload in the popup that comes a few
-   seconds later. If you need to see the list, ask for `/qfb selftest shots` instead. Say why in
+3. Ask the player to type `/qcb selftest` in game, then click Reload in the popup that comes a few
+   seconds later. If you need to see the list, ask for `/qcb selftest shots` instead. Say why in
    one short sentence.
 4. When the watcher returns, read its output. Exit code 0 means every check passed, 1 means a
    check failed, 2 means no report (timed out, or nothing saved yet).
@@ -43,20 +43,20 @@ Code: `QuickFoodBar/dev/Diagnostics.lua` (checks and flow), `QuickFoodBar/core/S
 5. Fix the code and repeat from step 1. Once the cause is clear, turn what you learned into a
    spec, so the fakes catch it next time without the game.
 
-## Each UI suite (`/qfb selftest suites`)
+## Each UI suite (`/qcb selftest suites`)
 
-To check the addon with each bar addon suite, ask for `/qfb selftest suites` and start
+To check the addon with each bar addon suite, ask for `/qcb selftest suites` and start
 `scripts/check.sh suites` in the background (a sync, then `scripts/selftest.sh --wait-suites 1800`).
 The command runs the self-test with Blizzard's UI,
 then once per installed suite in `Suites.LIST` (`dev/Suites.lua`) with only that suite on. The player
 clicks Reload at each popup (one reload per step). The last step puts their addons back as they were.
 `--suites` prints the last finished run: per suite its summary, failures and `anchor` data.
-`/qfb selftest suites restore` stops a run halfway and restores the addons. Each suite needs the macro
+`/qcb selftest suites restore` stops a run halfway and restores the addons. Each suite needs the macro
 on one of its bars, set up by the player once.
 
 ## Dev window
 
-`/qfb dev`, or the "Development commands" key binding, opens a window with the dev commands
+`/qcb dev`, or the "Development commands" key binding, opens a window with the dev commands
 (`DevMenu.COMMANDS` in `dev/DevMenu.lua`). Keys 1-9 run them. It ships only in dev builds.
 
 ## What the checks save
@@ -81,7 +81,7 @@ on one of its bars, set up by the player once.
 The `effects` tooltip lines are the real client texts. They are the source for parser fixtures.
 `tests/pinned/` changes only when the user approves it, so put new cases in a spec outside it.
 
-`QuickFoodBarSelfTest.errors` is saved on every reload, not only by a self-test run. A plain
+`QuickConsumBarSelfTest.errors` is saved on every reload, not only by a self-test run. A plain
 `scripts/selftest.sh` after the player has been playing shows the last session's Lua errors.
 
 ## Adding a check

@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# Read the addon's self-test report from the game's saved variables (see QuickFoodBar/dev/Diagnostics.lua).
-# In game, "/qfb selftest" reloads, runs the checks and reloads again, which writes the report to disk.
+# Read the addon's self-test report from the game's saved variables (see QuickConsumBar/dev/Diagnostics.lua).
+# In game, "/qcb selftest" reloads, runs the checks and reloads again, which writes the report to disk.
 #
 # Usage: scripts/selftest.sh                   # the newest report
 #        scripts/selftest.sh --wait [seconds]  # wait for a newer report (default 600 s), then print it
 #        scripts/selftest.sh --check NAME      # one check's data in full
 #        scripts/selftest.sh --full            # every check's data
 #        scripts/selftest.sh --path            # the saved variables file
-#        scripts/selftest.sh --suites          # the last "/qfb selftest suites" run, per suite
+#        scripts/selftest.sh --suites          # the last "/qcb selftest suites" run, per suite
 #        scripts/selftest.sh --wait-suites [s] # wait for a newer suite run (default 1800 s), then print it
-# With "/qfb selftest shots" the report ends with the screenshot files, newest last.
+# With "/qcb selftest shots" the report ends with the screenshot files, newest last.
 # Exit code: 0 all checks passed, 1 a check failed, 2 no report or timed out.
 # Needs WOW_DIR (and Lua 5.1, see LUA) in .env; WOW_ACCOUNT picks the account folder.
 set -euo pipefail
@@ -17,13 +17,13 @@ set -euo pipefail
 require_wow
 REPORT="$ROOT/scripts/selftest_report.lua"
 
-# The newest QuickFoodBar.lua in the account folders (or in WOW_ACCOUNT's).
+# The newest QuickConsumBar.lua in the account folders (or in WOW_ACCOUNT's).
 saved_file() {
 	local accounts="$FOREVER/WTF/Account"
 	if [[ -n "${WOW_ACCOUNT:-}" ]]; then
-		echo "$accounts/$WOW_ACCOUNT/SavedVariables/QuickFoodBar.lua"
+		echo "$accounts/$WOW_ACCOUNT/SavedVariables/QuickConsumBar.lua"
 	else
-		ls -t "$accounts"/*/SavedVariables/QuickFoodBar.lua 2>/dev/null | head -n 1 || true
+		ls -t "$accounts"/*/SavedVariables/QuickConsumBar.lua 2>/dev/null | head -n 1 || true
 	fi
 }
 
@@ -42,7 +42,7 @@ case "${1:-}" in
 --wait)
 	timeout="${2:-600}"
 	before="$(run_id)"
-	echo "Waiting up to ${timeout}s for self-test run $((before + 1)). In game, type: /qfb selftest (or /qfb selftest shots)"
+	echo "Waiting up to ${timeout}s for self-test run $((before + 1)). In game, type: /qcb selftest (or /qcb selftest shots)"
 	end=$((SECONDS + timeout))
 	until (($(run_id) > before)); do
 		((SECONDS < end)) || {
@@ -57,7 +57,7 @@ case "${1:-}" in
 	file="$(saved_file)"
 	before=0
 	[[ -n "$file" && -f "$file" ]] && before="$(lua51 "$REPORT" "$file" suitesrun)"
-	echo "Waiting up to ${timeout}s for suite run $((before + 1)). In game: /qfb selftest suites, then click Reload at each popup"
+	echo "Waiting up to ${timeout}s for suite run $((before + 1)). In game: /qcb selftest suites, then click Reload at each popup"
 	end=$((SECONDS + timeout))
 	while :; do
 		file="$(saved_file)"
@@ -87,7 +87,7 @@ esac
 
 file="$(saved_file)"
 if [[ -z "$file" || ! -f "$file" ]]; then
-	echo "No saved variables yet. Run scripts/sync.sh, start the game (a new addon needs a restart), log in, then type /qfb selftest."
+	echo "No saved variables yet. Run scripts/sync.sh, start the game (a new addon needs a restart), log in, then type /qcb selftest."
 	exit 2
 fi
 

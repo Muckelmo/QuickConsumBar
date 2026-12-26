@@ -43,7 +43,7 @@ describe("SelfTest", function()
 	it("saves only plain data: no functions, frames, loops or secret values", function()
 		local loop = { name = "loop" }
 		loop.self = loop
-		local frame = { [0] = io.stdout, GetName = function() return "QuickFoodBarList" end }
+		local frame = { [0] = io.stdout, GetName = function() return "QuickConsumBarList" end }
 		local secret = {}
 		local report = SelfTest.Run({ { name = "data", run = function(t)
 			t.data = { fn = print, frame = frame, loop = loop, secret = secret, text = "Bread", n = 1, inf = math.huge }
@@ -63,7 +63,7 @@ describe("SelfTest", function()
 		assert.equals("Bread", data.text)
 		assert.equals(1, data.n)
 		assert.equals("loop", data.loop.name)
-		assert.truthy(data.frame:find("QuickFoodBarList", 1, true))
+		assert.truthy(data.frame:find("QuickConsumBarList", 1, true))
 		assert.is_false(data.secret == secret)
 	end)
 

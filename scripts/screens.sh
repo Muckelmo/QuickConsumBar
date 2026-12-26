@@ -33,7 +33,7 @@ cd "$ROOT"
 
 export IMAGE="${SIM_IMAGE:-ghcr.io/osso/wow-ui-sim}"
 export WOW="$WOW_DIR"
-export CACHE="${SIM_CACHE:-$HOME/.cache/qfb-wow-ui-sim}"
+export CACHE="${SIM_CACHE:-$HOME/.cache/qcb-wow-ui-sim}"
 OUT="$PWD/screens"
 export WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
@@ -50,7 +50,7 @@ docker_run() {
 		-e HOME=/home/sim -e XDG_RUNTIME_DIR=/tmp -e XDG_CACHE_HOME=/home/sim/.cache -v "$CACHE:/home/sim/.cache" \
 		-v "$WOW:/wow:ro" -e WOW_INSTALL_PATH=/wow -e WOW_PRODUCT=wowf \
 		-e WOW_SIM_LOAD_OUT_OF_DATE_ADDONS=1 \
-		-v "$PWD/QuickFoodBar:/app/Interface/AddOns/QuickFoodBar:ro" -v "$WORK/raw:/out" -v "$WORK/lua:/lua:ro" \
+		-v "$PWD/QuickConsumBar:/app/Interface/AddOns/QuickConsumBar:ro" -v "$WORK/raw:/out" -v "$WORK/lua:/lua:ro" \
 		"$IMAGE" "$@"
 }
 
@@ -67,10 +67,10 @@ sim() {
 icons_lua() {
 	local table="$CACHE/wowf-Item.csv"
 	if [[ ! -s "$table" ]]; then
-		curl -fsS -A "qfb-screens" -o "$table.part" "https://wago.tools/db2/Item/csv?product=wowf"
+		curl -fsS -A "qcb-screens" -o "$table.part" "https://wago.tools/db2/Item/csv?product=wowf"
 		mv "$table.part" "$table"
 	fi
-	grep -oP "itemID = \K\d+" QuickFoodBar/core/effect/EffectSamples.lua | sort -u |
+	grep -oP "itemID = \K\d+" QuickConsumBar/core/effect/EffectSamples.lua | sort -u |
 		awk -F, 'NR == FNR { want[$1] = 1; next } FNR == 1 { for (i = 1; i <= NF; i++) if ($i == "IconFileDataID") col = i; next }
 			($1 in want) { printf "[%s] = %s, ", $1, $col }' - "$table"
 }
@@ -82,15 +82,15 @@ open_lua() {
 local ICONS = { $ICONS }
 local itemIcon = C_Item.GetItemIconByID
 C_Item.GetItemIconByID = function(id) return ICONS[id] or itemIcon(id) end
-local db = QuickFoodBarDB
+local db = QuickConsumBarDB
 db.style, db.blizzlikeVariant = "$1", "$2"
 db.debugEffectTexts, db.welcomeDismissed, db.openAt = true, true, "fixed"
-for _, name in ipairs({ "QuickFoodBarWelcome", "StaticPopup1", "StaticPopup2" }) do
+for _, name in ipairs({ "QuickConsumBarWelcome", "StaticPopup1", "StaticPopup2" }) do
 	if _G[name] then _G[name]:Hide() end
 end
-SlashCmdList.QUICKFOODBAR("toggle")
+SlashCmdList.QUICKCONSUMBAR("toggle")
 -- Finish the open animation: move the clock past its end and run one update.
-local list, realGetTime = QuickFoodBarList, GetTime
+local list, realGetTime = QuickConsumBarList, GetTime
 GetTime = function() return realGetTime() + 60 end
 list:GetScript("OnUpdate")(list, 0)
 GetTime = realGetTime
@@ -131,8 +131,8 @@ for shot in "${shots[@]}"; do
 	open_lua "$style" "$variant" 0 >"$WORK/lua/$name-black.lua"
 	open_lua "$style" "$variant" 1 >"$WORK/lua/$name-white.lua"
 	[[ -n "${FULL:-}" ]] && jobs+=("$name.lua $name-full.png")
-	jobs+=("$name-black.lua $name-black.png --filter QuickFoodBarList"
-		"$name-white.lua $name-white.png --filter QuickFoodBarList")
+	jobs+=("$name-black.lua $name-black.png --filter QuickConsumBarList"
+		"$name-white.lua $name-white.png --filter QuickConsumBarList")
 done
 for job in "${jobs[@]}"; do
 	read -r -a args <<<"$job"

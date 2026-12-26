@@ -16,7 +16,7 @@ local PREVIEW_CATEGORY = { key = "food", label = "Food & Drink" }
 --   Style() -> style, SetStyle(style), CanPreview() -> bool (false in combat) }
 -- Dismiss: the box was closed with the box ticked.
 local function Create(actions)
-	local f = CreateFrame("Frame", "QuickFoodBarWelcome", UIParent, "BasicFrameTemplateWithInset")
+	local f = CreateFrame("Frame", "QuickConsumBarWelcome", UIParent, "BasicFrameTemplateWithInset")
 	f.actions = actions
 	f:SetSize(WIDTH, HEIGHT)
 	f:SetPoint("CENTER", 0, 160)
@@ -101,7 +101,7 @@ end
 
 -- Whether Escape closes the window (it is in UISpecialFrames).
 function WelcomeBox.SetEscapeCloses(on)
-	local name = "QuickFoodBarWelcome"
+	local name = "QuickConsumBarWelcome"
 	for i = #UISpecialFrames, 1, -1 do
 		if UISpecialFrames[i] == name then table.remove(UISpecialFrames, i) end
 	end
@@ -114,7 +114,7 @@ local function ShowPreview(f)
 	if not f.actions.CanPreview() then return end
 	local preview = WelcomeBox.preview
 	if not preview then
-		preview = ns.ListView.New(function() end, function() end, "QuickFoodBarWelcomePreview")
+		preview = ns.ListView.New(function() end, function() end, "QuickConsumBarWelcomePreview")
 		WelcomeBox.preview = preview
 	end
 	preview:HideNow()
