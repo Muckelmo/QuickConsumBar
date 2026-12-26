@@ -84,6 +84,21 @@ describe("ListView", function()
 			assert.equals(106, p.y - view.frame:GetHeight())
 		end)
 
+		it("opens at the fixed position when the list has one, and still leaves a click on the button to the macro", function()
+			ns.Options.db.openAt = "fixed"
+			view:Show()
+			local wanted = view.frame.points[1]
+			view:HideNow()
+			view.watchClicks = true
+			view:Show({ anchor = anchor, press = true })
+			local p = view.frame.points[1]
+			assert.equals(wanted.x, p.x)
+			assert.equals(wanted.y, p.y)
+			anchor.frame.mouseOver = true
+			FakeUI.Fire("GLOBAL_MOUSE_DOWN", "LeftButton")
+			assert.equals(0, used)
+		end)
+
 		it("stays open like press mode, and leaves a click on the button to the macro", function()
 			view.watchClicks = true
 			view:Show({ anchor = anchor, press = true })

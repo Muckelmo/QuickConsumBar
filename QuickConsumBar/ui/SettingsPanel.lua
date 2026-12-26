@@ -148,7 +148,7 @@ function SettingsPanel.Register(db)
 	Dropdown(main, "QuickConsumBar_KeyMode", "keyMode", "Key behaviour", SettingsPanel.KEY_MODES,
 		"Hold: the list shows while you hold the key.\n\nPress once: a press opens the list and it stays open; a click outside the list (it still reaches the world), a right-click on a row, Escape or the key again closes it. Left-click on a row uses it in both.")
 	Button(main, "Action bar button", "Put on action bar", PickUpActionButton,
-		"Puts a QuickConsumBar macro on your cursor: drop it on an action bar slot. Pressing the slot opens the list next to it; pressing it again closes it. Uses one account macro slot.")
+		"Puts a QuickConsumBar macro on your cursor: drop it on an action bar slot. Pressing the slot opens the list next to it (or at your fixed spot, if you set one); pressing it again closes it. Uses one account macro slot.")
 	Header(main, "Look")
 	Dropdown(main, "QuickConsumBar_Style", "style", "Style", SettingsPanel.STYLES,
 		"Blizzlike: one Blizzard panel, like the game's own windows.\n\nNeutral: separate dark brown rows with gold.\n\nHypermodern: floating slim rows with effect chips and a cyan accent.\n\nShows the next time the list opens.")

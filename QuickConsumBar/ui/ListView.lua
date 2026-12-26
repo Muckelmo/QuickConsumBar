@@ -363,8 +363,9 @@ function View:SetUpPick()
 	pick:SetAttribute("type1", slide and "item" or nil)
 end
 
--- Open on All, placed by Options "openAt", or next to opts.anchor (an action bar button, see
--- ActionBar.Anchor). opts.press: stay open as in press mode. Does nothing while already open.
+-- Open on All, next to opts.anchor (an action bar button, see ActionBar.Anchor) or under the
+-- cursor; at the fixed position when Options "openAt" says so, anchor or not. opts.press: stay open
+-- as in press mode. Does nothing while already open.
 function View:Show(opts)
 	if self:IsShown() then return end
 	opts = opts or {}
@@ -383,7 +384,8 @@ function View:Show(opts)
 	self.frame:Show()
 	self:Layout()
 	if self.mode == "slide" then self:StartSlide() end
-	if self.anchor then self:PlaceBeside(self.anchor) else self:Place(ns.Options.Get("openAt") == "fixed") end
+	local fixed = ns.Options.Get("openAt") == "fixed"
+	if self.anchor and not fixed then self:PlaceBeside(self.anchor) else self:Place(fixed) end
 	self:SetClickable(true)
 	if self.instant then self.frame:SetAlpha(1) else self:Animate(false) end
 end
