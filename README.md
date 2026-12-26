@@ -1,80 +1,107 @@
-# QuickConsumBar
+QuickConsumBar
 
-A small addon for the WoW Forever client. Hold a key, and the food and drink in your bags show up
-in a list at the mouse. Click one, or press 1-9, to eat or drink it.
+Less searching, more pulling!
 
-![QuickConsumBar: hold a key, pick food or drink at the mouse](screens/demo.gif)
+All your consumables. One keybind.
 
-![QuickConsumBar in the Blizzlike, Neutral and Modern styles](screens/summary.png)
+Hold your keybind to open a list of consumables from your bags, right at your cursor.
 
-QuickConsumBar is a fork of [QuickFoodBar](https://github.com/Martenere/QuickFoodBar) by Marten
-Elfving. The list, its styles, the effect texts and the tooling are his work. This fork adds the
-buff items: elixirs, scrolls and weapon items that are left out while their buff is on you.
+QuickConsumBar checks your active buffs and weapon enchants and only shows what's missing. Use an item and the next one moves into its place. Just keep clicking until you're fully buffed.
 
-## Why
+Food, drinks, potions and bandages are available in the same menu.
 
-I made this for myself. While leveling I got tired of dragging new food and drink onto my action
-bars every time I picked up something better. This lists whatever is in my bags instead, so the bars
-can stay as they are.
+🧪 Buffs & Consumables
 
-## How it works
 
-- Hold the key to open the list. Let go to close it. You can also set it to open on one press, or
-  put a button on your action bar instead of using a key.
-- The list opens at the mouse, best item first. It can also open at a fixed spot, which you move in
-  Edit Mode.
-- Each row shows a short version of the item's effect: health and mana, per second, and buffs such
-  as `+10 Sta` or `+5% XP`.
-- Works with English, German and Spanish game clients. French, Portuguese, Russian, Korean and Chinese have
-  their own abbreviations too, but are not tested in the game yet.
-- Food or drink that only restores health or mana is greyed out while that is full.
-- Elixirs, flasks, scrolls and weapon items (sharpening stones, oils) are listed too, before the
-  food. A buff you already have, or a stronger one, is left out, so the list shows what is missing.
-  Click through them: the list stays open until the last one.
-- Only buffs your class has a use for are shown. Potions and bandages come last.
-- Tabs for All, Food and Drink, and one for each other kind in your bags. Point at a tab or scroll
-  the mouse wheel to change.
-- Three styles: Blizzlike (with a few variants), Neutral and Modern.
 
-## Install
 
-Download the newest `QuickConsumBar-<version>.zip` from
-[Releases](https://github.com/Muckelmo/QuickConsumBar/releases).
 
-Unzip it into `World of Warcraft/_forever_/Interface/AddOns/`. You should get
-`AddOns/QuickConsumBar/QuickConsumBar.toc`.
+Automatically detects elixirs, flasks, scrolls and weapon consumables in your bags.
 
-If you get an extra folder, such as `AddOns/QuickConsumBar-0.1.0/QuickConsumBar/`, the game does not
-see the addon. Move the inner `QuickConsumBar` folder up one level into `AddOns/`, and delete the
-empty `QuickConsumBar-0.1.0` folder.
 
-Start the game. A welcome window helps you set a key or an action bar button. `/qcb help` shows a
-short overview. The settings are in Options > AddOns > QuickConsumBar.
 
-## Development
+Hides items whose buffs are already active.
 
-The addon is in `QuickConsumBar/`. The repo root holds the tooling. The tests need Lua 5.1.
 
-```sh
-scripts/test.sh                          # run the tests
-git config core.hooksPath scripts/hooks  # optional: run the tests on every commit
-scripts/sync.sh                          # copy the addon into the game (set WOW_DIR in .env)
-scripts/package.sh                       # build the release zip into .release/
-```
 
-Add `--watch` to `sync.sh` to copy on every save (needs `inotify-tools`), then `/reload` in game.
-The screenshots are made with `scripts/screens.sh`, which runs
-[wow-ui-sim](https://github.com/Osso/wow-ui-sim) in Docker.
+Skips weaker consumables when a stronger effect is active.
 
-## Thanks
 
-- [FlareUI](https://github.com/malkkav/FlareUI) by Malkkav
-  ([CurseForge](https://www.curseforge.com/wow/addons/flareui)). Its radial menu was the starting
-  point and inspiration for this addon. The first versions were a wheel built on that code (MIT
-  licensed) before it became a list.
-- [wow-ui-sim](https://github.com/Osso/wow-ui-sim) by Osso. It runs the addon outside the game, so
-  the screenshots of the styles above are made without opening WoW.
 
-## License
+Takes class buffs into account when checking for missing buffs.
 
-MIT. See [LICENSE](LICENSE).
+
+
+Filters consumables based on your class, with individual settings per character.
+
+
+
+Keeps the menu open while you work through your buffs.
+
+⚔️ Weapon Enhancements
+
+Apply sharpening stones, weightstones and weapon oils with a single click.
+
+QuickConsumBar checks both weapons and automatically selects the hand missing an enhancement.
+
+🍖 Food & Drinks
+
+
+
+
+
+Sorts food and drinks by effectiveness, best first.
+
+
+
+Greys out items when you're already at full health or mana.
+
+
+
+Provides quick access to potions and bandages.
+
+⚙️ Make It Your Own
+
+
+
+
+
+Activation — Hold a key, toggle the menu or use an action bar button.
+
+
+
+Position — Open at your cursor or at a fixed location.
+
+
+
+Navigation — Switch between categories using tabs.
+
+
+
+Keybinds — Use keys 1–9 to activate individual items.
+
+
+
+Appearance — Choose between Blizzlike, Neutral and Modern.
+
+Every feature can be individually disabled.
+
+QuickConsumBar is designed for out-of-combat use only.
+
+Getting Started
+
+Assign a keybind, open the menu and you're ready to go.
+
+Settings
+Options → AddOns → QuickConsumBar
+
+Commands
+/qcb help — Show available commands.
+
+
+
+Credits
+
+QuickConsumBar is a fork of [QuickFoodBar](https://github.com/Martenere/QuickFoodBar) by Marten Elfving.
+
+The original addon provides the menu, visual styles and item effect descriptions. QuickConsumBar builds on that foundation with buff detection, weapon enhancements and consumable filtering.
