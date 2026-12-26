@@ -235,7 +235,7 @@ end
 
 function View:Layout()
 	local kept, keptIndex = self.selected, nil
-	local keptID = kept and kept.entry.itemID -- the row gets its new entry below
+	local keptID = kept and ns.RowButton.Id(kept.entry) -- the row gets its new entry below
 	for i = 1, self.used do
 		if self.rows[i] == kept then keptIndex = i end
 	end
@@ -284,7 +284,7 @@ function View:KeepSelection(kept, keptIndex, keptID)
 	if not keptIndex then return self:Select(nil) end
 	if self.mode ~= "slide" then return self:Select(keptIndex <= self.used and kept or nil) end
 	for i = 1, self.used do
-		if self.rows[i].entry.itemID == keptID then
+		if ns.RowButton.Id(self.rows[i].entry) == keptID then
 			self.slideFrom = self.slideFrom + (i - keptIndex) * self.slideStep
 			return self:Select(self.rows[i])
 		end
@@ -515,10 +515,16 @@ function View:Select(row)
 		if row then row:SetSelected(true) end
 	end
 	-- After a refresh the same row can hold another item.
-	local item = row and "item:" .. row.entry.itemID or nil
+	local item = row and row.entry.itemID and "item:" .. row.entry.itemID or nil
 	if item ~= self.pickItem then
 		self.pickItem = item
 		self.pick:SetAttribute("item", item)
+	end
+	local spell = row and row.entry.spell or nil
+	if spell ~= self.pickSpell then
+		self.pickSpell = spell
+		self.pick:SetAttribute("spell", spell)
+		if self.mode == "slide" then self.pick:SetAttribute("type1", spell and "spell" or "item") end
 	end
 	ns.RowButton.Aim(self.pick, row and row.entry)
 end

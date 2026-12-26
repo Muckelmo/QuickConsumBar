@@ -159,6 +159,15 @@ function FakeWoW.Install(world)
 			end,
 		}
 	end
+	-- spells: { [spellID] = name } the player has learned.
+	if world.spells then
+		C_SpellBook = { IsSpellKnown = function(spellID) return world.spells[spellID] ~= nil end }
+		C_Spell = {
+			GetSpellName = function(spellID) return world.spells[spellID] end,
+			GetSpellTexture = function() return 7 end,
+			GetSpellDescription = function(spellID) return world.spells[spellID] and (world.spells[spellID] .. " does something.") end,
+		}
+	end
 	if world.class then
 		UnitClass = function(unit)
 			assert(unit == "player")
@@ -173,6 +182,7 @@ function FakeWoW.Uninstall()
 	UnitHealth, UnitHealthMax, UnitPower, UnitPowerMax = nil, nil, nil, nil
 	issecretvalue, Enum, C_CurveUtil, UnitHealthPercent, UnitPowerPercent = nil, nil, nil, nil, nil
 	C_UnitAuras, GetInventoryItemID, C_PaperDollInfo, UnitClass = nil, nil, nil, nil
+	C_SpellBook, C_Spell = nil, nil
 end
 
 -- Shared fixture data.

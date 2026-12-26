@@ -196,6 +196,51 @@ describe("Buffs", function()
 		end)
 	end)
 
+	describe("the player's own buff spells", function()
+		local MIGHT_1, MIGHT_2, MIGHT_3, WISDOM, SHOUT = 40, 41, 42, 43, 44
+		local ns
+
+		before_each(function()
+			ns = Addon.Load({ "Buffs" })
+			ns.BuffEnchants = ENCHANTS
+			ns.BuffData = {
+				[MIGHT_1] = { stats = { { stat = "attackPower", amount = 20, index = 1 } }, family = MIGHT_1, rank = 1, only = "blessing" },
+				[MIGHT_2] = { stats = { { stat = "attackPower", amount = 35, index = 1 } }, family = MIGHT_1, rank = 2, only = "blessing" },
+				[MIGHT_3] = { stats = { { stat = "attackPower", amount = 55, index = 1 } }, family = MIGHT_1, rank = 3, only = "blessing" },
+				[WISDOM] = { stats = { { stat = "manaRegen", amount = 10, index = 1, unit = "per5" } }, family = WISDOM, rank = 1, only = "blessing" },
+				[SHOUT] = { stats = { { stat = "attackPower", amount = 21, index = 1 } }, family = SHOUT, rank = 1 },
+				[STRENGTH_4] = { stats = { { stat = "strength", amount = 4, index = 1 } } },
+			}
+		end)
+
+		local function Knows(...)
+			local known = {}
+			for _, spellID in ipairs({ ... }) do known[spellID] = true end
+			return function(spellID) return known[spellID] == true end
+		end
+
+		it("are the strongest rank the player knows of each, and never an item's spell", function()
+			assert.same({ MIGHT_2, WISDOM }, ns.Buffs.Castable(Knows(MIGHT_1, MIGHT_2, WISDOM, STRENGTH_4)))
+			assert.same({}, ns.Buffs.Castable(Knows()))
+		end)
+
+		it("skip a rank the player has not learned yet", function()
+			assert.same({ MIGHT_3 }, ns.Buffs.Castable(Knows(MIGHT_1, MIGHT_3)))
+		end)
+
+		it("are taken while another buff of their group is on: one blessing at a time", function()
+			local state = ns.Buffs.State({ { spellId = MIGHT_2 } })
+			assert.is_true(ns.Buffs.Taken(WISDOM, state))
+			assert.is_false(ns.Buffs.Taken(SHOUT, state))
+			assert.is_false(ns.Buffs.Taken(WISDOM, ns.Buffs.State({})))
+		end)
+
+		it("are covered like items: by their own buff or a stronger one of the stat", function()
+			assert.is_true(ns.Buffs.Covered(SHOUT, ns.Buffs.State({ { spellId = MIGHT_2 } })))
+			assert.is_false(ns.Buffs.Covered(MIGHT_3, ns.Buffs.State({ { spellId = SHOUT } })))
+		end)
+	end)
+
 	describe("the signature", function()
 		it("changes with a known buff, its amount or a weapon enchant, and with nothing else", function()
 			local hands = { [Buffs.MAIN_HAND] = { subClassID = SWORD } }

@@ -22,6 +22,7 @@ Options.DEFAULTS = {
 	debugEffectTexts = false, -- true: the list shows EffectSamples instead of the bags (checks the parser)
 	buffItems = true, -- true: elixirs, scrolls and weapon items are listed too; false: food and drink only
 	potions = true, -- true: potions and bandages are listed too (needs buffItems)
+	classSpells = true, -- true: the player's own buff spells are listed too, while their buff is missing (needs buffItems)
 	hideActiveBuffs = true, -- true: a buff item is left out while its buff, or a stronger one, is on the player
 	buffRole = "auto", -- whose buffs to list: "auto" (by class and talents), "physical", "caster" or "all"
 }

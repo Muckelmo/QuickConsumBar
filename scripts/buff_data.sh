@@ -13,7 +13,7 @@ cd "$ROOT"
 
 CACHE="$ROOT/.tools/db2"
 TABLES=(Item ItemSparse ItemEffect ItemXItemEffect Spell SpellName SpellEffect SpellMisc SpellDuration
-	SkillLine SkillLineAbility SpellItemEnchantment SpellEquippedItems)
+	SkillLine SkillLineAbility SpellItemEnchantment SpellEquippedItems SpellReagents)
 
 [[ "${1:-}" == "--fresh" ]] && rm -rf "$CACHE"
 mkdir -p "$CACHE"

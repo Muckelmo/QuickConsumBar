@@ -621,12 +621,12 @@ SelfTest.Add("selection", function(t)
 			else
 				view.handlers.OnEnter(row)
 			end
-			d.before = view.selected and view.selected.entry.itemID
+			d.before = view.selected and ns.RowButton.Id(view.selected.entry)
 			ns.App.Refresh()
 			if mode == "slide" then view:Slide() end -- the next frame's OnUpdate
-			d.after = view.selected and view.selected.entry.itemID
-			d.pick = view.pick:GetAttribute("item")
-			t:Expect(d.before == row.entry.itemID, mode .. ": could not light the last row")
+			d.after = view.selected and ns.RowButton.Id(view.selected.entry)
+			d.pick = view.pick:GetAttribute("item") or view.pick:GetAttribute("spell")
+			t:Expect(d.before == ns.RowButton.Id(row.entry), mode .. ": could not light the last row")
 			t:Expect(d.after == d.before, mode .. ": lit " .. tostring(d.before) .. " before the refresh, "
 				.. tostring(d.after) .. " after")
 		end)
@@ -742,13 +742,16 @@ end)
 SelfTest.Add("buffs", function(t)
 	local class = ns.Player.Class()
 	local auras, weapons = ns.Player.Auras(), ns.Player.Weapons()
-	local data = { class = class, role = ns.App.Role(), weapons = weapons, auras = {}, entries = {} }
+	local data = { class = class, role = ns.App.Role(), weapons = weapons, auras = {}, entries = {},
+		castable = ns.Buffs.Castable(ns.Player.KnowsSpell),
+		knownApi = (C_SpellBook and C_SpellBook.IsSpellKnown and "C_SpellBook.IsSpellKnown") or (IsSpellKnown and "IsSpellKnown")
+			or (IsPlayerSpell and "IsPlayerSpell") or "none" }
 	t.data = data
 	for _, aura in ipairs(auras) do
 		data.auras[#data.auras + 1] = { spellId = aura.spellId, points = aura.points, known = ns.Buffs.Known(aura.spellId) }
 	end
 	for _, entry in ipairs(ns.App.Entries()) do
-		data.entries[#data.entries + 1] = { itemID = entry.itemID, name = entry.name, kind = entry.kind, spellID = entry.spellID,
+		data.entries[#data.entries + 1] = { itemID = entry.itemID, spell = entry.spell, name = entry.name, kind = entry.kind, spellID = entry.spellID,
 			targetSlot = entry.targetSlot, unit = entry.unit, stay = entry.stay, detail = entry.detail }
 		t:Expect(entry.kind ~= nil, tostring(entry.name) .. " is listed without a kind")
 	end

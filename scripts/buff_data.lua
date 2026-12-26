@@ -127,6 +127,8 @@ local AURAS = {
 	[137] = { function(misc) return misc == -1 and ALL_STATS or STATS[misc] and { STATS[misc] } end, "percent" },
 	[49] = { function() return { "dodge" } end, "percent" },
 	[161] = { function() return { "healthRegen" } end, "per5" },
+	[24] = { function(misc) return misc == 0 and { "manaRegen" } or nil end, "per5" },
+	[15] = { function() return { "thorns" } end },
 	[290] = { function() return { "critChance" } end, "percent" },
 	[193] = { function() return { "haste" } end, "percent" },
 }
@@ -172,8 +174,14 @@ for _, list in pairs(effects) do table.sort(list, function(a, b) return a.index 
 local durations = {}
 for _, row in ipairs(Read("SpellDuration.enUS", Keep("ID", "Duration"))) do durations[tonumber(row.ID)] = tonumber(row.Duration) / 1000 end
 local seconds = {} -- spellID -> seconds, nil for no duration
-for _, row in ipairs(Read("SpellMisc.enUS", Keep("SpellID", "DurationIndex", "DifficultyID"))) do
-	if tonumber(row.DifficultyID) == 0 then seconds[tonumber(row.SpellID)] = durations[tonumber(row.DurationIndex)] end
+local passive = {} -- spellID -> true: a talent or trait, not a spell to cast
+local PASSIVE = 64 -- SpellMisc.Attributes_0 bit
+for _, row in ipairs(Read("SpellMisc.enUS", Keep("SpellID", "DurationIndex", "DifficultyID", "Attributes_0"))) do
+	if tonumber(row.DifficultyID) == 0 then
+		local spellID = tonumber(row.SpellID)
+		seconds[spellID] = durations[tonumber(row.DurationIndex)]
+		passive[spellID] = math.floor((tonumber(row.Attributes_0) % 2 ^ 32) / PASSIVE) % 2 == 1 or nil
+	end
 end
 
 local spellNames = {}
@@ -196,6 +204,11 @@ end
 local enchants = {} -- enchantID -> { name, amount }
 for _, row in ipairs(Read("SpellItemEnchantment.enUS", Keep("ID", "Name_lang", "Effect_0", "EffectArg_0"))) do
 	enchants[tonumber(row.ID)] = { name = row.Name_lang, effect = tonumber(row.Effect_0), arg = tonumber(row.EffectArg_0) }
+end
+
+local reagents = {} -- spellID -> true when casting it uses up an item
+for _, row in ipairs(Read("SpellReagents.enUS", Keep("SpellID", "Reagent_0"))) do
+	if tonumber(row.Reagent_0) > 0 then reagents[tonumber(row.SpellID)] = true end
 end
 
 local weaponMasks = {} -- spellID -> mask of the weapon subclasses it can be used on
@@ -275,10 +288,10 @@ local records = {} -- spellID -> record
 
 -- A buff spell of its own: a class spell, or the spell a consumable casts in turn.
 -- scaled: its amounts come from the spell that casts it, so the table's own are placeholders.
-local function AuraRecord(spellID, scaled)
+local function AuraRecord(spellID, scaled, anyDuration)
 	local record = records[spellID]
 	if not record then
-		local stats, partial = OwnStats(spellID)
+		local stats, partial = OwnStats(spellID, anyDuration)
 		if #stats == 0 then return nil end
 		record = { stats = stats, partial = partial or nil, name = spellNames[spellID] }
 		records[spellID] = record
@@ -323,8 +336,42 @@ for spellID, record in pairs(itemRecords) do
 	records[spellID] = record
 end
 
+-- Class spells: a buff that lasts (or an aura with no end), cast without a reagent. Spells of one name
+-- are one `family` (its lowest spell ID), `rank` 1 the weakest. `only`: the player can have one buff of
+-- that group at a time (one blessing per paladin, one armor spell, one aura).
+local ONLY = { { "^Blessing of ", "blessing" }, { " Armor$", "armor" }, { "^Demon Skin$", "armor" }, { " Aura$", "aura" },
+	{ "^Aspect of ", "aspect" } }
+local function Only(name)
+	for _, rule in ipairs(ONLY) do
+		if name:find(rule[1]) then return rule[2] end
+	end
+end
+local families = {} -- name -> { spellID... }
 for spellID in pairs(classSpells) do
-	if not records[spellID] and (seconds[spellID] or 0) >= MIN_SECONDS then AuraRecord(spellID) end
+	local length = seconds[spellID]
+	local name = spellNames[spellID] or ""
+	-- Without an end only what the player switches between (an aura, an aspect): the rest are forms and traits.
+	local lasts = length and (length >= MIN_SECONDS or (length < 0 and Only(name)))
+	if lasts and not passive[spellID] and not reagents[spellID] and not itemRecords[spellID] then
+		local record = records[spellID] or AuraRecord(spellID, false, true)
+		if record and name ~= "" then
+			families[name] = families[name] or {}
+			table.insert(families[name], spellID)
+		end
+	end
+end
+for name, ids in pairs(families) do
+	table.sort(ids, function(a, b)
+		local amountA, amountB = records[a].stats[1].amount, records[b].stats[1].amount
+		if amountA ~= amountB then return amountA < amountB end
+		return a < b
+	end)
+	local family = math.huge
+	for _, spellID in ipairs(ids) do family = math.min(family, spellID) end
+	for rank, spellID in ipairs(ids) do
+		local record = records[spellID]
+		record.family, record.rank, record.only = family, rank, Only(name)
+	end
 end
 
 -- Output -------------------------------------------------------------------------------------------
@@ -364,6 +411,11 @@ local function Line(spellID, record)
 		if record.weapons and record.weapons > 0 then parts[#parts + 1] = "weapons = " .. record.weapons end
 		if record.role then parts[#parts + 1] = 'role = "' .. record.role .. '"' end
 	end
+	if record.family then
+		parts[#parts + 1] = "family = " .. record.family
+		parts[#parts + 1] = "rank = " .. record.rank
+	end
+	if record.only then parts[#parts + 1] = 'only = "' .. record.only .. '"' end
 	if record.scaled then parts[#parts + 1] = "scaled = true" end
 	if record.partial then parts[#parts + 1] = "partial = true" end
 	local note = record.item and (record.item .. " " .. tostring(record.name)) or tostring(record.name)
@@ -391,7 +443,9 @@ out:write([[
 -- Per spell: `stats` (stat key, amount, and `index`, the place of that amount in the client's aura
 -- points; for an item's spell also what the buffs it casts give), `via` (the buff spells it casts in
 -- turn, as a meal casts Well Fed), `scaled` (a buff whose amounts come from the spell that casts it:
--- the ones here are placeholders), `partial` (it also gives something no stat is known for), and for a weapon
+-- the ones here are placeholders), `partial` (it also gives something no stat is known for), for a
+-- class spell its `family` (the spells of one name), `rank` in it (1 the weakest) and `only` (a group
+-- the player has one buff of at a time: one blessing, one armor spell), and for a weapon
 -- item its temporary `enchant` and the `weapons` it fits (a bit per weapon subclass; none: any
 -- weapon) and whose it is (`role`: "physical" or "caster"; none: anyone's). The comment names the first
 -- consumable that casts the spell; without one it is a class spell.

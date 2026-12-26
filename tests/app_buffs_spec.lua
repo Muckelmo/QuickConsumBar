@@ -163,6 +163,56 @@ describe("App.Entries with buff items", function()
 		end)
 	end)
 
+	describe("the player's own buff spells", function()
+		local MIGHT, MIGHT_2, WISDOM = 30, 31, 32
+		local SPELLS = { [MIGHT] = "Blessing of Might", [MIGHT_2] = "Blessing of Might", [WISDOM] = "Blessing of Wisdom" }
+
+		before_each(function()
+			ns.BuffData[MIGHT] = { stats = { { stat = "attackPower", amount = 20, index = 1 } }, family = MIGHT, rank = 1, only = "blessing" }
+			ns.BuffData[MIGHT_2] = { stats = { { stat = "attackPower", amount = 35, index = 1 } }, family = MIGHT, rank = 2, only = "blessing" }
+			ns.BuffData[WISDOM] = { stats = { { stat = "manaRegen", amount = 10, index = 1, unit = "per5" } }, family = WISDOM, rank = 1, only = "blessing" }
+		end)
+
+		it("come first, the strongest rank known of each, as entries that cast the spell on the player", function()
+			World({ bags = Bags(1, 3), class = "PALADIN", spells = SPELLS })
+			assert.same({ "Blessing of Might", "Blessing of Wisdom", "Elixir of Strength", "Bread" }, Names())
+			local might = ns.App.Entries()[1]
+			assert.equals(MIGHT_2, might.spell)
+			assert.is_nil(might.itemID)
+			assert.equals("spell", might.kind)
+			assert.equals("player", might.unit)
+			assert.is_true(might.stay)
+			assert.truthy(might.detail:find("35", 1, true), might.detail)
+		end)
+
+		it("are left out once the player has a buff of their group, and come back when it is gone", function()
+			World({ bags = Bags(1), class = "PALADIN", spells = SPELLS, auras = { { spellId = MIGHT_2 } } })
+			assert.same({ "Bread" }, Names())
+			World({ bags = Bags(1), class = "PALADIN", spells = SPELLS })
+			assert.same({ "Blessing of Might", "Blessing of Wisdom", "Bread" }, Names())
+		end)
+
+		it("are only those the player has learned", function()
+			World({ bags = Bags(1), class = "PALADIN", spells = { [MIGHT] = "Blessing of Might" } })
+			assert.equals(MIGHT, ns.App.Entries()[1].spell)
+			World({ bags = Bags(1), class = "PALADIN", spells = {} })
+			assert.same({ "Bread" }, Names())
+		end)
+
+		it("follow the role like items do", function()
+			World({ bags = Bags(1), class = "WARRIOR", spells = SPELLS })
+			assert.same({ "Blessing of Might", "Bread" }, Names())
+		end)
+
+		it("are not listed when the option is off, or on a client that does not tell what is learned", function()
+			World({ bags = Bags(1), class = "PALADIN" })
+			assert.same({ "Bread" }, Names())
+			ns.Options.Init({ classSpells = false })
+			World({ bags = Bags(1), class = "PALADIN", spells = SPELLS })
+			assert.same({ "Bread" }, Names())
+		end)
+	end)
+
 	it("leaves out potions and bandages when the option is off", function()
 		ns.Options.Init({ potions = false })
 		World({ bags = Bags(1, 9, 3) })

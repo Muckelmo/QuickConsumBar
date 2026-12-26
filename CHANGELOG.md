@@ -5,5 +5,6 @@
 - **New:** A buff you already have is left out, and so is a weaker item while a stronger buff of the same kind is on you, from an item or a class spell. The list shows what is missing.
 - **New:** After a buff item the list stays open and the next one moves up, so you can click through your buffs.
 - **New:** A sharpening stone or oil goes on your weapon with one click, on the hand that has none yet.
+- **New:** Your own buff spells are listed too, first of all, while their buff is missing: Blessing of Might, Power Word: Fortitude, Battle Shout and the like.
 - **New:** Only buffs your class has a use for are listed. The first-time window now shows on each character and asks which buffs to list.
 - Everything can be changed in Settings > Consumables.

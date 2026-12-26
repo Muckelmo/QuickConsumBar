@@ -61,7 +61,7 @@ SettingsPanel.HOW_TO = {
 	"Or put a button on your action bar: Settings > Put on action bar.",
 	"Your best food or drink opens right under your mouse. For a fixed spot instead, set List position on screen in Settings > Advanced.",
 	"Click an item, or press 1-9, to eat or drink it.",
-	"Elixirs, scrolls and weapon stones you still miss come first. Click one and the next moves up; the list stays open.",
+	"Your own buff spells, elixirs, scrolls and weapon stones you still miss come first. Click one and the next moves up; the list stays open.",
 	"A buff you already have, or a stronger one, is left out. So is what your class has no use for.",
 	"Point at a tab (All, Food, Drink, Elixirs ...) to filter. Or scroll the mouse wheel.",
 	"Click the gear for settings.",
@@ -163,6 +163,8 @@ function SettingsPanel.Register(db)
 	local buffRows = {
 		Checkbox(items, "QuickConsumBar_Potions", "potions", "Potions and bandages",
 			"On: potions and bandages are listed too, after the food and drink."),
+		Checkbox(items, "QuickConsumBar_ClassSpells", "classSpells", "My own buff spells",
+			"On: buff spells of your class are listed first, each while its buff is missing: Blessing of Might, Power Word: Fortitude, Battle Shout and the like. Where your class has one of a kind at a time (one blessing, one armor spell, one aura), they are left out once you have one."),
 		Checkbox(items, "QuickConsumBar_HideActiveBuffs", "hideActiveBuffs", "Leave out buffs I already have",
 			"On: an elixir, scroll or weapon item is left out while its buff, or a stronger buff of the same kind, is on you. So the list shows what is missing. Off: everything in your bags is listed."),
 		Dropdown(items, "QuickConsumBar_BuffRole", "buffRole", "Buffs for", SettingsPanel.BUFF_ROLES,

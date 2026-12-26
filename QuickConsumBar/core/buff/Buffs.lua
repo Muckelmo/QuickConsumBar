@@ -61,7 +61,7 @@ end
 -- Returns the state Covered reads: { spells, best = { [stat] = amount }, measured }. A `scaled` buff
 -- counts by the client's amounts only: with them it is `measured`, else its strength stays unknown.
 function Buffs.State(auras)
-	local state = { spells = {}, best = {}, measured = {} }
+	local state = { spells = {}, best = {}, measured = {}, only = {} }
 	for _, aura in ipairs(auras or {}) do
 		local spellID = aura.spellId
 		if spellID then
@@ -69,6 +69,7 @@ function Buffs.State(auras)
 			local record = Record(spellID)
 			local stats = record and record.stats or NOTHING
 			local allLive = #stats > 0
+			if record and record.only then state.only[record.only] = true end
 			for _, stat in ipairs(stats) do
 				local live = aura.points and aura.points[stat.index]
 				live = type(live) == "number" and live > 0 and live or nil
@@ -189,4 +190,42 @@ function Buffs.Effect(effect, spellID)
 	end
 	byText[effect.text] = made
 	return made
+end
+
+local families -- family -> { spellID... }, weakest first; made once
+
+local function Families()
+	if families then return families end
+	families = {}
+	for spellID, record in pairs(ns.BuffData) do
+		if record.family then
+			families[record.family] = families[record.family] or {}
+			families[record.family][record.rank] = spellID
+		end
+	end
+	return families
+end
+
+-- The buff spells the player can cast now: of each class spell the strongest rank that knows(spellID)
+-- says the player has. In a fixed order (by the spell's first rank).
+function Buffs.Castable(knows)
+	local out = {}
+	for family, ranks in pairs(Families()) do
+		local best
+		for rank = 1, table.maxn(ranks) do
+			local spellID = ranks[rank]
+			if spellID and knows(spellID) then best = spellID end
+		end
+		if best then out[#out + 1] = { family = family, spellID = best } end
+	end
+	table.sort(out, function(a, b) return a.family < b.family end)
+	for i, spell in ipairs(out) do out[i] = spell.spellID end
+	return out
+end
+
+-- The player already has a buff of the spell's group (see `only` in BuffData): one blessing, one
+-- armor spell. Casting this one would only swap it.
+function Buffs.Taken(spellID, state)
+	local record = Record(spellID)
+	return record ~= nil and record.only ~= nil and state.only[record.only] == true
 end

@@ -30,10 +30,18 @@ function RowButton.New(parent, name, handlers)
 	return row
 end
 
--- entry: a list entry (App.Entries). key: hotkey text ("1".."9") or nil.
+-- What tells one entry from another: its item, or its spell (as a negative number).
+function RowButton.Id(entry)
+	return entry.itemID or (entry.spell and -entry.spell) or nil
+end
+
+-- entry: a list entry (App.Entries): an item, or with `spell` a spell to cast. key: hotkey text
+-- ("1".."9") or nil.
 function RowButton.SetEntry(row, entry, key)
 	row.entry = entry
-	row:SetAttribute("item", "item:" .. entry.itemID)
+	row:SetAttribute("type1", entry.spell and "spell" or "item")
+	row:SetAttribute("item", entry.itemID and ("item:" .. entry.itemID) or nil)
+	row:SetAttribute("spell", entry.spell)
 	RowButton.Aim(row, entry)
 	row:Paint(entry, key)
 end

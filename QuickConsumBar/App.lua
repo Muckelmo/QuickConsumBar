@@ -99,6 +99,27 @@ local function Kind(entry, effect, spellID)
 		{ weapon = ns.Buffs.IsWeapon(spellID), known = #ns.Buffs.Gives(spellID) > 0 })
 end
 
+-- The player's own buff spells worth casting now, as entries with `spell` in place of an itemID: the
+-- strongest rank known of each, for the player's role, left out while covered or while another buff
+-- of its group is on (hide: Options "hideActiveBuffs").
+local function SpellEntries(state, role, hide)
+	local out = {}
+	local full, dim = ns.Options.Get("fullEffectText"), ns.Options.Get("dimWhenFull")
+	for _, spellID in ipairs(ns.Buffs.Castable(ns.Player.KnowsSpell)) do
+		local on = hide and (ns.Buffs.Covered(spellID, state) or ns.Buffs.Taken(spellID, state))
+		if ns.Buffs.Wanted(spellID, role) and not on then
+			local name, icon, text = ns.Player.SpellInfo(spellID)
+			local entry = { spell = spellID, spellID = spellID, name = name or tostring(spellID), icon = icon, count = 1,
+				quality = 1, unit = "player", stay = true }
+			local shown = { text = text ~= nil and text ~= "" and text or entry.name, restores = {}, buffs = {}, procs = {}, other = {} }
+			ns.Effect.Fill(entry, ns.Buffs.Effect(shown, spellID), full)
+			entry.kind, entry.dimWhenFull = "spell", dim
+			out[#out + 1] = entry
+		end
+	end
+	return out
+end
+
 -- Of all consumables, those worth showing now, missing buffs first (Groups.Sort). Left out: items of
 -- no kind, buffs of another role, and (Options "hideActiveBuffs") what the player's buffs or weapon
 -- enchants already cover. A weapon item gets `targetSlot`, the hand it goes on.
@@ -123,6 +144,9 @@ local function Missing(entries)
 		end
 		entry.stay = ns.Groups.BUFF_KINDS[kind] or nil -- the list stays open for the next buff
 		if keep then out[#out + 1] = entry end
+	end
+	if ns.Options.Get("classSpells") then
+		for _, entry in ipairs(SpellEntries(state, role, hide)) do out[#out + 1] = entry end
 	end
 	return ns.Groups.Sort(out)
 end

@@ -558,6 +558,7 @@ describe("ListView with buff items", function()
 	local ELIXIR = Entry(1, "Elixir", "elixir", { stay = true, unit = "player" })
 	local STONE = Entry(2, "Stone", "weapon", { stay = true, targetSlot = 17 })
 	local BREAD = Entry(3, "Bread", "food")
+	local SPELL = { spell = 77, spellID = 77, count = 1, name = "Blessing", icon = 1, kind = "spell", detail = "x", stay = true, unit = "player" }
 
 	before_each(function()
 		FakeUI.Install({ cursor = { 500, 600 } })
@@ -598,6 +599,42 @@ describe("ListView with buff items", function()
 		assert.equals("player", Row("Elixir"):GetAttribute("unit"))
 		assert.is_nil(Row("Bread"):GetAttribute("target-slot"))
 		assert.is_nil(Row("Bread"):GetAttribute("unit"))
+	end)
+
+	it("makes the row of a spell cast it, and uses an item again when the row gets one", function()
+		view:Render({ SPELL, BREAD }, CONSUMABLES)
+		local row = view.rows[1]
+		assert.equals("spell", row:GetAttribute("type1"))
+		assert.equals(77, row:GetAttribute("spell"))
+		assert.is_nil(row:GetAttribute("item"))
+		assert.equals("player", row:GetAttribute("unit"))
+		view:Render({ BREAD }, CONSUMABLES)
+		assert.equals("item", row:GetAttribute("type1"))
+		assert.equals("item:3", row:GetAttribute("item"))
+		assert.is_nil(row:GetAttribute("spell"))
+	end)
+
+	it("stays open after a spell, and keeps the lit row on its spell through a refresh", function()
+		view:Render({ SPELL, BREAD }, CONSUMABLES)
+		view:Show()
+		FakeUI.Run(view.rows[1], "PostClick", "LeftButton")
+		assert.equals(0, closed)
+		FakeUI.Run(view.rows[1], "OnEnter")
+		view:Render({ SPELL, BREAD }, CONSUMABLES)
+		assert.is_true(view.selected == view.rows[1])
+	end)
+
+	it("in slide mode, casts the lit spell with a click anywhere, and uses an item again on an item row", function()
+		ns.Options.db.selectMode = "slide"
+		view:Render({ SPELL, BREAD }, CONSUMABLES)
+		view:Show()
+		assert.equals("spell", view.pick:GetAttribute("type1"))
+		assert.equals(77, view.pick:GetAttribute("spell"))
+		assert.is_nil(view.pick:GetAttribute("item"))
+		view:Select(view.rows[2])
+		assert.equals("item", view.pick:GetAttribute("type1"))
+		assert.equals("item:3", view.pick:GetAttribute("item"))
+		assert.is_nil(view.pick:GetAttribute("spell"))
 	end)
 
 	it("clears the aim of a row that gets another item", function()
@@ -654,7 +691,7 @@ describe("ListView with buff items", function()
 		end)
 
 		it("keep their room while the list is open: rows do not jump when a kind's tab goes", function()
-			local all = { ELIXIR, STONE, BREAD, Entry(4, "Water", "drink"), Entry(5, "Scroll", "buff"), Entry(6, "Potion", "potion") }
+			local all = { SPELL, ELIXIR, STONE, BREAD, Entry(4, "Water", "drink"), Entry(5, "Scroll", "buff"), Entry(6, "Potion", "potion") }
 			for _, key in ipairs(ns.Skins.ORDER) do
 				ns.Options.db.style = key
 				view:HideNow()
@@ -667,7 +704,7 @@ describe("ListView with buff items", function()
 		end)
 
 		it("stay inside the row width: a tab that does not fit starts a new line", function()
-			local all = { ELIXIR, STONE, BREAD, Entry(4, "Water", "drink"), Entry(5, "Scroll", "buff"), Entry(6, "Potion", "potion") }
+			local all = { SPELL, ELIXIR, STONE, BREAD, Entry(4, "Water", "drink"), Entry(5, "Scroll", "buff"), Entry(6, "Potion", "potion") }
 			for _, key in ipairs(ns.Skins.ORDER) do
 				ns.Options.db.style = key
 				view:HideNow()

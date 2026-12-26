@@ -120,3 +120,20 @@ function Player.Class()
 	local _, class = UnitClass("player")
 	return class
 end
+
+-- The player has learned the spell (a class spell of BuffData) and can cast it.
+function Player.KnowsSpell(spellID)
+	local known = (C_SpellBook and C_SpellBook.IsSpellKnown) or IsSpellKnown or IsPlayerSpell
+	if not known then return false end
+	local ok, result = pcall(known, spellID)
+	return ok and not Secret(result) and result == true
+end
+
+-- A spell's name, icon and description for a list row; nil for what the client does not have yet.
+function Player.SpellInfo(spellID)
+	local spells = C_Spell
+	if not spells then return nil, nil, nil end
+	return spells.GetSpellName and spells.GetSpellName(spellID) or nil,
+		spells.GetSpellTexture and spells.GetSpellTexture(spellID) or nil,
+		spells.GetSpellDescription and spells.GetSpellDescription(spellID) or nil
+end

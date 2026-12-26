@@ -3,39 +3,48 @@
 -- Per spell: `stats` (stat key, amount, and `index`, the place of that amount in the client's aura
 -- points; for an item's spell also what the buffs it casts give), `via` (the buff spells it casts in
 -- turn, as a meal casts Well Fed), `scaled` (a buff whose amounts come from the spell that casts it:
--- the ones here are placeholders), `partial` (it also gives something no stat is known for), and for a weapon
+-- the ones here are placeholders), `partial` (it also gives something no stat is known for), for a
+-- class spell its `family` (the spells of one name), `rank` in it (1 the weakest) and `only` (a group
+-- the player has one buff of at a time: one blessing, one armor spell), and for a weapon
 -- item its temporary `enchant` and the `weapons` it fits (a bit per weapon subclass; none: any
 -- weapon) and whose it is (`role`: "physical" or "caster"; none: anyone's). The comment names the first
 -- consumable that casts the spell; without one it is a class spell.
 local _, ns = ...
 
 ns.BuffData = {
-	[168] = { stats = { { stat = "armor", amount = 30, index = 1 } } }, -- Frost Armor
-	[588] = { stats = { { stat = "armor", amount = 315, index = 1 } } }, -- Inner Fire
-	[602] = { stats = { { stat = "armor", amount = 720, index = 1 } } }, -- Inner Fire
+	[168] = { stats = { { stat = "armor", amount = 30, index = 1 } }, family = 168, rank = 1, only = "armor" }, -- Frost Armor
+	[465] = { stats = { { stat = "armor", amount = 55, index = 1 } }, family = 465, rank = 1, only = "aura" }, -- Devotion Aura
+	[467] = { stats = { { stat = "thorns", amount = 3, index = 1 } }, family = 467, rank = 1 }, -- Thorns
+	[588] = { stats = { { stat = "armor", amount = 315, index = 1 } }, family = 588, rank = 1 }, -- Inner Fire
+	[602] = { stats = { { stat = "armor", amount = 720, index = 1 } }, family = 588, rank = 3 }, -- Inner Fire
+	[643] = { stats = { { stat = "armor", amount = 275, index = 1 } }, family = 465, rank = 3, only = "aura" }, -- Devotion Aura
 	[673] = { stats = { { stat = "armor", amount = 50, index = 1 } } }, -- 1177 Oil of Olaf
-	[687] = { stats = { { stat = "armor", amount = 40, index = 1 }, { stat = "healthRegen", amount = 3, index = 2, unit = "per5" } } }, -- Demon Skin
-	[696] = { stats = { { stat = "armor", amount = 120, index = 1 }, { stat = "healthRegen", amount = 5, index = 2, unit = "per5" } } }, -- Demon Skin
+	[687] = { stats = { { stat = "armor", amount = 40, index = 1 }, { stat = "healthRegen", amount = 3, index = 2, unit = "per5" } }, family = 687, rank = 1, only = "armor" }, -- Demon Skin
+	[696] = { stats = { { stat = "armor", amount = 120, index = 1 }, { stat = "healthRegen", amount = 5, index = 2, unit = "per5" } }, family = 687, rank = 2, only = "armor" }, -- Demon Skin
 	[706] = { stats = { { stat = "armor", amount = 210, index = 1 }, { stat = "resistShadow", amount = 3, index = 2 }, { stat = "healthRegen", amount = 7, index = 3, unit = "per5" } } }, -- 1612 Deprecated Skullsplitter Idol
-	[976] = { stats = { { stat = "resistShadow", amount = 30, index = 1 } } }, -- Shadow Protection
-	[1006] = { stats = { { stat = "armor", amount = 945, index = 1 } } }, -- Inner Fire
-	[1086] = { stats = { { stat = "armor", amount = 300, index = 1 }, { stat = "resistShadow", amount = 6, index = 2 }, { stat = "healthRegen", amount = 9, index = 3, unit = "per5" } } }, -- Demon Armor
-	[1126] = { stats = { { stat = "armor", amount = 34, index = 1 } } }, -- Mark of the Wild
-	[1243] = { stats = { { stat = "stamina", amount = 4, index = 1 } } }, -- Power Word: Fortitude
-	[1244] = { stats = { { stat = "stamina", amount = 10, index = 1 } } }, -- Power Word: Fortitude
-	[1245] = { stats = { { stat = "stamina", amount = 26, index = 1 } } }, -- Power Word: Fortitude
-	[1459] = { stats = { { stat = "intellect", amount = 2, index = 1 } } }, -- Arcane Intellect
-	[1460] = { stats = { { stat = "intellect", amount = 7, index = 1 } } }, -- Arcane Intellect
-	[1461] = { stats = { { stat = "intellect", amount = 15, index = 1 } } }, -- Arcane Intellect
+	[782] = { stats = { { stat = "thorns", amount = 6, index = 1 } }, family = 467, rank = 2 }, -- Thorns
+	[976] = { stats = { { stat = "resistShadow", amount = 30, index = 1 } }, family = 976, rank = 1 }, -- Shadow Protection
+	[1006] = { stats = { { stat = "armor", amount = 945, index = 1 } }, family = 588, rank = 4 }, -- Inner Fire
+	[1032] = { stats = { { stat = "armor", amount = 505, index = 1 } }, family = 465, rank = 5, only = "aura" }, -- Devotion Aura
+	[1075] = { stats = { { stat = "thorns", amount = 9, index = 1 } }, family = 467, rank = 3 }, -- Thorns
+	[1086] = { stats = { { stat = "armor", amount = 300, index = 1 }, { stat = "resistShadow", amount = 6, index = 2 }, { stat = "healthRegen", amount = 9, index = 3, unit = "per5" } }, family = 1086, rank = 1, only = "armor" }, -- Demon Armor
+	[1126] = { stats = { { stat = "armor", amount = 34, index = 1 } }, family = 1126, rank = 1 }, -- Mark of the Wild
+	[1243] = { stats = { { stat = "stamina", amount = 4, index = 1 } }, family = 1243, rank = 1 }, -- Power Word: Fortitude
+	[1244] = { stats = { { stat = "stamina", amount = 10, index = 1 } }, family = 1243, rank = 2 }, -- Power Word: Fortitude
+	[1245] = { stats = { { stat = "stamina", amount = 26, index = 1 } }, family = 1243, rank = 3 }, -- Power Word: Fortitude
+	[1459] = { stats = { { stat = "intellect", amount = 2, index = 1 } }, family = 1459, rank = 1 }, -- Arcane Intellect
+	[1460] = { stats = { { stat = "intellect", amount = 7, index = 1 } }, family = 1459, rank = 2 }, -- Arcane Intellect
+	[1461] = { stats = { { stat = "intellect", amount = 15, index = 1 } }, family = 1459, rank = 3 }, -- Arcane Intellect
 	[2367] = { stats = { { stat = "strength", amount = 4, index = 1 } } }, -- 2454 Elixir of Minor Strength
 	[2374] = { stats = { { stat = "agility", amount = 4, index = 1 } } }, -- 2457 Elixir of Minor Agility
 	[2378] = { stats = { { stat = "health", amount = 27, index = 1 } } }, -- 2458 Elixir of Minor Fortitude
 	[2380] = { stats = { { stat = "resistAll", amount = 25, index = 1 } } }, -- 3384 Minor Magic Resistance Potion
 	[2381] = { stats = { { stat = "resistAll", amount = 6, index = 1 } } }, -- 2461 Deprecated Elemental Resistance Potion
-	[2791] = { stats = { { stat = "stamina", amount = 42, index = 1 } } }, -- Power Word: Fortitude
+	[2791] = { stats = { { stat = "stamina", amount = 42, index = 1 } }, family = 1243, rank = 4 }, -- Power Word: Fortitude
 	[2828] = { enchant = 40, weapons = 33219, role = "physical" }, -- 2862 Rough Sharpening Stone
 	[2829] = { enchant = 13, weapons = 33219, role = "physical" }, -- 2863 Coarse Sharpening Stone
 	[2830] = { enchant = 14, weapons = 33219, role = "physical" }, -- 2871 Heavy Sharpening Stone
+	[2947] = { stats = { { stat = "thorns", amount = 5, index = 1 } }, family = 2947, rank = 1 }, -- Fire Shield
 	[3112] = { enchant = 19, weapons = 9264, role = "physical" }, -- 3239 Rough Weightstone
 	[3113] = { enchant = 20, weapons = 9264, role = "physical" }, -- 3240 Coarse Weightstone
 	[3114] = { enchant = 21, weapons = 9264, role = "physical" }, -- 3241 Heavy Weightstone
@@ -53,22 +62,24 @@ ns.BuffData = {
 	[5004] = { stats = { { stat = "stamina", amount = 2, index = 1 }, { stat = "spirit", amount = 2, index = 2 } }, via = { 19705 } }, -- 7806 Lollipop
 	[5020] = { stats = { { stat = "strength", amount = 4, index = 1 } } }, -- 4952 Stormstout
 	[5021] = { stats = { { stat = "health", amount = 30, index = 1 } } }, -- 4953 Trogg Brew
-	[5232] = { stats = { { stat = "armor", amount = 88, index = 1 }, { stat = "strength", amount = 3, index = 2 }, { stat = "agility", amount = 3, index = 2 }, { stat = "stamina", amount = 3, index = 2 }, { stat = "intellect", amount = 3, index = 2 }, { stat = "spirit", amount = 3, index = 2 } } }, -- Mark of the Wild
-	[5234] = { stats = { { stat = "armor", amount = 203, index = 1 }, { stat = "strength", amount = 8, index = 2 }, { stat = "agility", amount = 8, index = 2 }, { stat = "stamina", amount = 8, index = 2 }, { stat = "intellect", amount = 8, index = 2 }, { stat = "spirit", amount = 8, index = 2 }, { stat = "resistHoly", amount = 7, index = 3 }, { stat = "resistFire", amount = 7, index = 4 }, { stat = "resistNature", amount = 7, index = 5 }, { stat = "resistFrost", amount = 7, index = 6 }, { stat = "resistShadow", amount = 7, index = 7 }, { stat = "resistArcane", amount = 7, index = 8 } } }, -- Mark of the Wild
-	[5242] = { stats = { { stat = "attackPower", amount = 21, index = 1 } } }, -- Battle Shout
+	[5118] = { stats = { { stat = "movementSpeed", amount = 30, index = 1, unit = "percent" } }, family = 5118, rank = 1, only = "aspect" }, -- Aspect of the Cheetah
+	[5232] = { stats = { { stat = "armor", amount = 88, index = 1 }, { stat = "strength", amount = 3, index = 2 }, { stat = "agility", amount = 3, index = 2 }, { stat = "stamina", amount = 3, index = 2 }, { stat = "intellect", amount = 3, index = 2 }, { stat = "spirit", amount = 3, index = 2 } }, family = 1126, rank = 2 }, -- Mark of the Wild
+	[5234] = { stats = { { stat = "armor", amount = 203, index = 1 }, { stat = "strength", amount = 8, index = 2 }, { stat = "agility", amount = 8, index = 2 }, { stat = "stamina", amount = 8, index = 2 }, { stat = "intellect", amount = 8, index = 2 }, { stat = "spirit", amount = 8, index = 2 }, { stat = "resistHoly", amount = 7, index = 3 }, { stat = "resistFire", amount = 7, index = 4 }, { stat = "resistNature", amount = 7, index = 5 }, { stat = "resistFrost", amount = 7, index = 6 }, { stat = "resistShadow", amount = 7, index = 7 }, { stat = "resistArcane", amount = 7, index = 8 } }, family = 1126, rank = 4 }, -- Mark of the Wild
+	[5242] = { stats = { { stat = "attackPower", amount = 21, index = 1 } }, family = 5242, rank = 2 }, -- Battle Shout
 	[5257] = { stats = { { stat = "stamina", amount = 3, index = 1 } } }, -- 1262 Keg of Thunderbrew
 	[5665] = { stats = { { stat = "physicalDamage", amount = 1, index = 1 } } }, -- 5206 Bogling Root
 	[5909] = { stats = { { stat = "spirit", amount = 1, index = 1 } } }, -- 5265 Watered-down Beer
 	[6114] = { stats = { { stat = "intellect", amount = 4, index = 1 } } }, -- 5342 Raptor Punch
-	[6117] = { stats = { { stat = "resistAll", amount = 5, index = 1 } }, partial = true }, -- Mage Armor
-	[6192] = { stats = { { stat = "attackPower", amount = 33, index = 1 } } }, -- Battle Shout
-	[6673] = { stats = { { stat = "attackPower", amount = 9, index = 1 } } }, -- Battle Shout
-	[6756] = { stats = { { stat = "armor", amount = 142, index = 1 }, { stat = "strength", amount = 5, index = 2 }, { stat = "agility", amount = 5, index = 2 }, { stat = "stamina", amount = 5, index = 2 }, { stat = "intellect", amount = 5, index = 2 }, { stat = "spirit", amount = 5, index = 2 } } }, -- Mark of the Wild
-	[7128] = { stats = { { stat = "armor", amount = 495, index = 1 } } }, -- Inner Fire
-	[7300] = { stats = { { stat = "armor", amount = 110, index = 1 } } }, -- Frost Armor
-	[7301] = { stats = { { stat = "armor", amount = 200, index = 1 } } }, -- Frost Armor
-	[7302] = { stats = { { stat = "armor", amount = 290, index = 1 }, { stat = "resistFrost", amount = 6, index = 3 } } }, -- Ice Armor
-	[7320] = { stats = { { stat = "armor", amount = 380, index = 1 }, { stat = "resistFrost", amount = 9, index = 3 } } }, -- Ice Armor
+	[6117] = { stats = { { stat = "resistAll", amount = 5, index = 1 } }, family = 6117, rank = 1, only = "armor", partial = true }, -- Mage Armor
+	[6192] = { stats = { { stat = "attackPower", amount = 33, index = 1 } }, family = 5242, rank = 3 }, -- Battle Shout
+	[6673] = { stats = { { stat = "attackPower", amount = 9, index = 1 } }, family = 5242, rank = 1 }, -- Battle Shout
+	[6756] = { stats = { { stat = "armor", amount = 142, index = 1 }, { stat = "strength", amount = 5, index = 2 }, { stat = "agility", amount = 5, index = 2 }, { stat = "stamina", amount = 5, index = 2 }, { stat = "intellect", amount = 5, index = 2 }, { stat = "spirit", amount = 5, index = 2 } }, family = 1126, rank = 3 }, -- Mark of the Wild
+	[7128] = { stats = { { stat = "armor", amount = 495, index = 1 } }, family = 588, rank = 2 }, -- Inner Fire
+	[7294] = { stats = { { stat = "thorns", amount = 5, index = 1 } }, family = 7294, rank = 1, only = "aura" }, -- Retribution Aura
+	[7300] = { stats = { { stat = "armor", amount = 110, index = 1 } }, family = 168, rank = 2, only = "armor" }, -- Frost Armor
+	[7301] = { stats = { { stat = "armor", amount = 200, index = 1 } }, family = 168, rank = 3, only = "armor" }, -- Frost Armor
+	[7302] = { stats = { { stat = "armor", amount = 290, index = 1 }, { stat = "resistFrost", amount = 6, index = 3 } }, family = 7302, rank = 1, only = "armor" }, -- Ice Armor
+	[7320] = { stats = { { stat = "armor", amount = 380, index = 1 }, { stat = "resistFrost", amount = 9, index = 3 } }, family = 7302, rank = 2, only = "armor" }, -- Ice Armor
 	[7844] = { stats = { { stat = "damageFire", amount = 10, index = 1 } } }, -- 6373 Elixir of Fire Power
 	[8087] = { enchant = 263, weapons = 1048576 }, -- 6529 Shiny Bauble
 	[8088] = { enchant = 264, weapons = 1048576 }, -- 6530 Nightcrawlers
@@ -93,29 +104,42 @@ ns.BuffData = {
 	[8119] = { stats = { { stat = "strength", amount = 9, index = 1 } } }, -- 2289 Scroll of Strength II
 	[8120] = { stats = { { stat = "strength", amount = 13, index = 1 } } }, -- 4426 Scroll of Strength III
 	[8212] = { stats = { { stat = "strength", amount = 8, index = 1 } }, partial = true }, -- 6662 Elixir of Giant Growth
+	[8316] = { stats = { { stat = "thorns", amount = 7, index = 1 } }, family = 2947, rank = 2 }, -- Fire Shield
+	[8317] = { stats = { { stat = "thorns", amount = 9, index = 1 } }, family = 2947, rank = 3 }, -- Fire Shield
 	[8532] = { enchant = 264, weapons = 1048576 }, -- 6811 Aquadynamic Fish Lens
-	[8907] = { stats = { { stat = "armor", amount = 263, index = 1 }, { stat = "strength", amount = 11, index = 2 }, { stat = "agility", amount = 11, index = 2 }, { stat = "stamina", amount = 11, index = 2 }, { stat = "intellect", amount = 11, index = 2 }, { stat = "spirit", amount = 11, index = 2 }, { stat = "resistHoly", amount = 14, index = 3 }, { stat = "resistFire", amount = 14, index = 4 }, { stat = "resistNature", amount = 14, index = 5 }, { stat = "resistFrost", amount = 14, index = 6 }, { stat = "resistShadow", amount = 14, index = 7 }, { stat = "resistArcane", amount = 14, index = 8 } } }, -- Mark of the Wild
+	[8907] = { stats = { { stat = "armor", amount = 263, index = 1 }, { stat = "strength", amount = 11, index = 2 }, { stat = "agility", amount = 11, index = 2 }, { stat = "stamina", amount = 11, index = 2 }, { stat = "intellect", amount = 11, index = 2 }, { stat = "spirit", amount = 11, index = 2 }, { stat = "resistHoly", amount = 14, index = 3 }, { stat = "resistFire", amount = 14, index = 4 }, { stat = "resistNature", amount = 14, index = 5 }, { stat = "resistFrost", amount = 14, index = 6 }, { stat = "resistShadow", amount = 14, index = 7 }, { stat = "resistArcane", amount = 14, index = 8 } }, family = 1126, rank = 5 }, -- Mark of the Wild
+	[8914] = { stats = { { stat = "thorns", amount = 12, index = 1 } }, family = 467, rank = 4 }, -- Thorns
 	[9092] = { enchant = 265, weapons = 1048576 }, -- 7307 Flesh Eating Worm
-	[9884] = { stats = { { stat = "armor", amount = 324, index = 1 }, { stat = "strength", amount = 14, index = 2 }, { stat = "agility", amount = 14, index = 2 }, { stat = "stamina", amount = 14, index = 2 }, { stat = "intellect", amount = 14, index = 2 }, { stat = "spirit", amount = 14, index = 2 }, { stat = "resistHoly", amount = 20, index = 3 }, { stat = "resistFire", amount = 20, index = 4 }, { stat = "resistNature", amount = 20, index = 5 }, { stat = "resistFrost", amount = 20, index = 6 }, { stat = "resistShadow", amount = 20, index = 7 }, { stat = "resistArcane", amount = 20, index = 8 } } }, -- Mark of the Wild
-	[9885] = { stats = { { stat = "armor", amount = 385, index = 1 }, { stat = "strength", amount = 16, index = 2 }, { stat = "agility", amount = 16, index = 2 }, { stat = "stamina", amount = 16, index = 2 }, { stat = "intellect", amount = 16, index = 2 }, { stat = "spirit", amount = 16, index = 2 }, { stat = "resistHoly", amount = 27, index = 3 }, { stat = "resistFire", amount = 27, index = 4 }, { stat = "resistNature", amount = 27, index = 5 }, { stat = "resistFrost", amount = 27, index = 6 }, { stat = "resistShadow", amount = 27, index = 7 }, { stat = "resistArcane", amount = 27, index = 8 } } }, -- Mark of the Wild
+	[9756] = { stats = { { stat = "thorns", amount = 15, index = 1 } }, family = 467, rank = 5 }, -- Thorns
+	[9884] = { stats = { { stat = "armor", amount = 324, index = 1 }, { stat = "strength", amount = 14, index = 2 }, { stat = "agility", amount = 14, index = 2 }, { stat = "stamina", amount = 14, index = 2 }, { stat = "intellect", amount = 14, index = 2 }, { stat = "spirit", amount = 14, index = 2 }, { stat = "resistHoly", amount = 20, index = 3 }, { stat = "resistFire", amount = 20, index = 4 }, { stat = "resistNature", amount = 20, index = 5 }, { stat = "resistFrost", amount = 20, index = 6 }, { stat = "resistShadow", amount = 20, index = 7 }, { stat = "resistArcane", amount = 20, index = 8 } }, family = 1126, rank = 6 }, -- Mark of the Wild
+	[9885] = { stats = { { stat = "armor", amount = 385, index = 1 }, { stat = "strength", amount = 16, index = 2 }, { stat = "agility", amount = 16, index = 2 }, { stat = "stamina", amount = 16, index = 2 }, { stat = "intellect", amount = 16, index = 2 }, { stat = "spirit", amount = 16, index = 2 }, { stat = "resistHoly", amount = 27, index = 3 }, { stat = "resistFire", amount = 27, index = 4 }, { stat = "resistNature", amount = 27, index = 5 }, { stat = "resistFrost", amount = 27, index = 6 }, { stat = "resistShadow", amount = 27, index = 7 }, { stat = "resistArcane", amount = 27, index = 8 } }, family = 1126, rank = 7 }, -- Mark of the Wild
 	[9900] = { enchant = 483, weapons = 33219, role = "physical" }, -- 7964 Solid Sharpening Stone
 	[9903] = { enchant = 484, weapons = 9264, role = "physical" }, -- 7965 Solid Weightstone
-	[10156] = { stats = { { stat = "intellect", amount = 22, index = 1 } } }, -- Arcane Intellect
-	[10157] = { stats = { { stat = "intellect", amount = 31, index = 1 } } }, -- Arcane Intellect
-	[10219] = { stats = { { stat = "armor", amount = 470, index = 1 }, { stat = "resistFrost", amount = 12, index = 3 } } }, -- Ice Armor
-	[10220] = { stats = { { stat = "armor", amount = 560, index = 1 }, { stat = "resistFrost", amount = 15, index = 3 } } }, -- Ice Armor
+	[9910] = { stats = { { stat = "thorns", amount = 18, index = 1 } }, family = 467, rank = 6 }, -- Thorns
+	[10156] = { stats = { { stat = "intellect", amount = 22, index = 1 } }, family = 1459, rank = 4 }, -- Arcane Intellect
+	[10157] = { stats = { { stat = "intellect", amount = 31, index = 1 } }, family = 1459, rank = 5 }, -- Arcane Intellect
+	[10219] = { stats = { { stat = "armor", amount = 470, index = 1 }, { stat = "resistFrost", amount = 12, index = 3 } }, family = 7302, rank = 3, only = "armor" }, -- Ice Armor
+	[10220] = { stats = { { stat = "armor", amount = 560, index = 1 }, { stat = "resistFrost", amount = 15, index = 3 } }, family = 7302, rank = 4, only = "armor" }, -- Ice Armor
 	[10256] = { stats = { { stat = "stamina", amount = 12, index = 1 }, { stat = "spirit", amount = 12, index = 2 } }, via = { 19710 } }, -- 16971 Clamlette Surprise
+	[10290] = { stats = { { stat = "armor", amount = 160, index = 1 } }, family = 465, rank = 2, only = "aura" }, -- Devotion Aura
+	[10291] = { stats = { { stat = "armor", amount = 390, index = 1 } }, family = 465, rank = 4, only = "aura" }, -- Devotion Aura
+	[10292] = { stats = { { stat = "armor", amount = 620, index = 1 } }, family = 465, rank = 6, only = "aura" }, -- Devotion Aura
+	[10293] = { stats = { { stat = "armor", amount = 735, index = 1 } }, family = 465, rank = 7, only = "aura" }, -- Devotion Aura
+	[10298] = { stats = { { stat = "thorns", amount = 8, index = 1 } }, family = 7294, rank = 2, only = "aura" }, -- Retribution Aura
+	[10299] = { stats = { { stat = "thorns", amount = 12, index = 1 } }, family = 7294, rank = 3, only = "aura" }, -- Retribution Aura
+	[10300] = { stats = { { stat = "thorns", amount = 16, index = 1 } }, family = 7294, rank = 4, only = "aura" }, -- Retribution Aura
+	[10301] = { stats = { { stat = "thorns", amount = 20, index = 1 } }, family = 7294, rank = 5, only = "aura" }, -- Retribution Aura
 	[10667] = { stats = { { stat = "strength", amount = 25, index = 1 } } }, -- 8410 R.O.I.D.S.
 	[10668] = { stats = { { stat = "stamina", amount = 25, index = 1 } } }, -- 8411 Lung Juice Cocktail
 	[10669] = { stats = { { stat = "agility", amount = 25, index = 1 } } }, -- 8412 Ground Scorpok Assay
 	[10692] = { stats = { { stat = "intellect", amount = 25, index = 1 } } }, -- 8423 Cerebral Cortex Compound
 	[10693] = { stats = { { stat = "spirit", amount = 25, index = 1 } } }, -- 8424 Gizzard Gum
-	[10937] = { stats = { { stat = "stamina", amount = 56, index = 1 } } }, -- Power Word: Fortitude
-	[10938] = { stats = { { stat = "stamina", amount = 70, index = 1 } } }, -- Power Word: Fortitude
-	[10951] = { stats = { { stat = "armor", amount = 1170, index = 1 } } }, -- Inner Fire
-	[10952] = { stats = { { stat = "armor", amount = 1395, index = 1 } } }, -- Inner Fire
-	[10957] = { stats = { { stat = "resistShadow", amount = 45, index = 1 } } }, -- Shadow Protection
-	[10958] = { stats = { { stat = "resistShadow", amount = 60, index = 1 } } }, -- Shadow Protection
+	[10937] = { stats = { { stat = "stamina", amount = 56, index = 1 } }, family = 1243, rank = 5 }, -- Power Word: Fortitude
+	[10938] = { stats = { { stat = "stamina", amount = 70, index = 1 } }, family = 1243, rank = 6 }, -- Power Word: Fortitude
+	[10951] = { stats = { { stat = "armor", amount = 1170, index = 1 } }, family = 588, rank = 5 }, -- Inner Fire
+	[10952] = { stats = { { stat = "armor", amount = 1395, index = 1 } }, family = 588, rank = 6 }, -- Inner Fire
+	[10957] = { stats = { { stat = "resistShadow", amount = 45, index = 1 } }, family = 976, rank = 2 }, -- Shadow Protection
+	[10958] = { stats = { { stat = "resistShadow", amount = 60, index = 1 } }, family = 976, rank = 3 }, -- Shadow Protection
 	[11328] = { stats = { { stat = "agility", amount = 15, index = 1 } } }, -- 8949 Elixir of Agility
 	[11334] = { stats = { { stat = "agility", amount = 25, index = 1 } } }, -- 9187 Elixir of Greater Agility
 	[11348] = { stats = { { stat = "armor", amount = 450, index = 1 } } }, -- 13445 Elixir of Greater Defense
@@ -126,21 +150,32 @@ ns.BuffData = {
 	[11396] = { stats = { { stat = "intellect", amount = 25, index = 1 } } }, -- 9179 Elixir of Greater Intellect
 	[11405] = { stats = { { stat = "strength", amount = 25, index = 1 } } }, -- 9206 Elixir of Greater Strength
 	[11474] = { stats = { { stat = "damageShadow", amount = 40, index = 1 } } }, -- 9264 Elixir of Shadow Power
-	[11549] = { stats = { { stat = "attackPower", amount = 51, index = 1 } } }, -- Battle Shout
-	[11550] = { stats = { { stat = "attackPower", amount = 78, index = 1 } } }, -- Battle Shout
-	[11551] = { stats = { { stat = "attackPower", amount = 111, index = 1 } } }, -- Battle Shout
-	[11733] = { stats = { { stat = "armor", amount = 390, index = 1 }, { stat = "resistShadow", amount = 9, index = 2 }, { stat = "healthRegen", amount = 11, index = 3, unit = "per5" } } }, -- Demon Armor
-	[11734] = { stats = { { stat = "armor", amount = 480, index = 1 }, { stat = "resistShadow", amount = 12, index = 2 }, { stat = "healthRegen", amount = 13, index = 3, unit = "per5" } } }, -- Demon Armor
-	[11735] = { stats = { { stat = "armor", amount = 570, index = 1 }, { stat = "resistShadow", amount = 15, index = 2 }, { stat = "healthRegen", amount = 15, index = 3, unit = "per5" } } }, -- Demon Armor
+	[11549] = { stats = { { stat = "attackPower", amount = 51, index = 1 } }, family = 5242, rank = 4 }, -- Battle Shout
+	[11550] = { stats = { { stat = "attackPower", amount = 78, index = 1 } }, family = 5242, rank = 5 }, -- Battle Shout
+	[11551] = { stats = { { stat = "attackPower", amount = 111, index = 1 } }, family = 5242, rank = 6 }, -- Battle Shout
+	[11733] = { stats = { { stat = "armor", amount = 390, index = 1 }, { stat = "resistShadow", amount = 9, index = 2 }, { stat = "healthRegen", amount = 11, index = 3, unit = "per5" } }, family = 1086, rank = 2, only = "armor" }, -- Demon Armor
+	[11734] = { stats = { { stat = "armor", amount = 480, index = 1 }, { stat = "resistShadow", amount = 12, index = 2 }, { stat = "healthRegen", amount = 13, index = 3, unit = "per5" } }, family = 1086, rank = 3, only = "armor" }, -- Demon Armor
+	[11735] = { stats = { { stat = "armor", amount = 570, index = 1 }, { stat = "resistShadow", amount = 15, index = 2 }, { stat = "healthRegen", amount = 15, index = 3, unit = "per5" } }, family = 1086, rank = 4, only = "armor" }, -- Demon Armor
+	[11770] = { stats = { { stat = "thorns", amount = 11, index = 1 } }, family = 2947, rank = 4 }, -- Fire Shield
+	[11771] = { stats = { { stat = "thorns", amount = 13, index = 1 } }, family = 2947, rank = 5 }, -- Fire Shield
 	[12174] = { stats = { { stat = "agility", amount = 17, index = 1 } } }, -- 10309 Scroll of Agility IV
 	[12175] = { stats = { { stat = "armor", amount = 240, index = 1 } } }, -- 10305 Scroll of Protection IV
 	[12176] = { stats = { { stat = "intellect", amount = 16, index = 1 } } }, -- 10308 Scroll of Intellect IV
 	[12177] = { stats = { { stat = "spirit", amount = 15, index = 1 } } }, -- 10306 Scroll of Spirit IV
 	[12178] = { stats = { { stat = "stamina", amount = 16, index = 1 } } }, -- 10307 Scroll of Stamina IV
 	[12179] = { stats = { { stat = "strength", amount = 17, index = 1 } } }, -- 10310 Scroll of Strength IV
-	[14752] = { stats = { { stat = "spirit", amount = 17, index = 1 } } }, -- Divine Spirit
-	[14818] = { stats = { { stat = "spirit", amount = 23, index = 1 } } }, -- Divine Spirit
-	[14819] = { stats = { { stat = "spirit", amount = 33, index = 1 } } }, -- Divine Spirit
+	[13159] = { stats = { { stat = "movementSpeed", amount = 30, index = 1, unit = "percent" } }, family = 13159, rank = 1, only = "aspect" }, -- Aspect of the Pack
+	[13161] = { stats = { { stat = "attackPower", amount = 50, index = 2 } }, family = 13161, rank = 1, only = "aspect" }, -- Aspect of the Beast
+	[13163] = { stats = { { stat = "dodge", amount = 8, index = 1, unit = "percent" } }, family = 13163, rank = 1, only = "aspect" }, -- Aspect of the Monkey
+	[13165] = { stats = { { stat = "rangedAttackPower", amount = 20, index = 1 } }, family = 13165, rank = 1, only = "aspect" }, -- Aspect of the Hawk
+	[14318] = { stats = { { stat = "rangedAttackPower", amount = 35, index = 1 } }, family = 13165, rank = 2, only = "aspect" }, -- Aspect of the Hawk
+	[14319] = { stats = { { stat = "rangedAttackPower", amount = 50, index = 1 } }, family = 13165, rank = 3, only = "aspect" }, -- Aspect of the Hawk
+	[14320] = { stats = { { stat = "rangedAttackPower", amount = 70, index = 1 } }, family = 13165, rank = 4, only = "aspect" }, -- Aspect of the Hawk
+	[14321] = { stats = { { stat = "rangedAttackPower", amount = 90, index = 1 } }, family = 13165, rank = 5, only = "aspect" }, -- Aspect of the Hawk
+	[14322] = { stats = { { stat = "rangedAttackPower", amount = 110, index = 1 } }, family = 13165, rank = 6, only = "aspect" }, -- Aspect of the Hawk
+	[14752] = { stats = { { stat = "spirit", amount = 17, index = 1 } }, family = 14752, rank = 1 }, -- Divine Spirit
+	[14818] = { stats = { { stat = "spirit", amount = 23, index = 1 } }, family = 14752, rank = 2 }, -- Divine Spirit
+	[14819] = { stats = { { stat = "spirit", amount = 33, index = 1 } }, family = 14752, rank = 3 }, -- Divine Spirit
 	[16138] = { enchant = 1643, weapons = 33219, role = "physical" }, -- 12404 Dense Sharpening Stone
 	[16622] = { enchant = 1703, weapons = 9264, role = "physical" }, -- 12643 Dense Weightstone
 	[17038] = { stats = { { stat = "attackPower", amount = 35, index = 1 } }, partial = true }, -- 12820 Winterfall Firewater
@@ -157,64 +192,75 @@ ns.BuffData = {
 	[18140] = { stats = { { stat = "spirit", amount = 10, index = 1 } }, via = { 18141 } }, -- 13813 Blessed Sunfruit Juice
 	[18141] = { stats = { { stat = "spirit", amount = 10, index = 1 } } }, -- Blessed Sunfruit Juice
 	[18191] = { stats = { { stat = "stamina", amount = 10, index = 1 } } }, -- Increased Stamina
-	[19506] = { stats = { { stat = "rangedAttackPower", amount = 45, index = 1 } } }, -- Trueshot Aura
+	[19506] = { stats = { { stat = "rangedAttackPower", amount = 45, index = 1 } }, family = 19506, rank = 3, only = "aura" }, -- Trueshot Aura
 	[19705] = { stats = { { stat = "stamina", amount = 2, index = 1 }, { stat = "spirit", amount = 2, index = 2 } } }, -- Well Fed
 	[19710] = { stats = { { stat = "stamina", amount = 12, index = 1 }, { stat = "spirit", amount = 12, index = 2 } } }, -- Well Fed
-	[19740] = { stats = { { stat = "attackPower", amount = 14, index = 1 } } }, -- Blessing of Might
-	[19834] = { stats = { { stat = "attackPower", amount = 25, index = 1 } } }, -- Blessing of Might
-	[19835] = { stats = { { stat = "attackPower", amount = 40, index = 1 } } }, -- Blessing of Might
-	[19836] = { stats = { { stat = "attackPower", amount = 61, index = 1 } } }, -- Blessing of Might
-	[19837] = { stats = { { stat = "attackPower", amount = 83, index = 1 } } }, -- Blessing of Might
-	[19838] = { stats = { { stat = "attackPower", amount = 112, index = 1 } } }, -- Blessing of Might
-	[20217] = { stats = { { stat = "strength", amount = 10, index = 1, unit = "percent" }, { stat = "agility", amount = 10, index = 1, unit = "percent" }, { stat = "stamina", amount = 10, index = 1, unit = "percent" }, { stat = "intellect", amount = 10, index = 1, unit = "percent" }, { stat = "spirit", amount = 10, index = 1, unit = "percent" } } }, -- Blessing of Kings
+	[19740] = { stats = { { stat = "attackPower", amount = 14, index = 1 } }, family = 19740, rank = 1, only = "blessing" }, -- Blessing of Might
+	[19742] = { stats = { { stat = "manaRegen", amount = 12, index = 1, unit = "per5" } }, family = 19742, rank = 1, only = "blessing" }, -- Blessing of Wisdom
+	[19834] = { stats = { { stat = "attackPower", amount = 25, index = 1 } }, family = 19740, rank = 2, only = "blessing" }, -- Blessing of Might
+	[19835] = { stats = { { stat = "attackPower", amount = 40, index = 1 } }, family = 19740, rank = 3, only = "blessing" }, -- Blessing of Might
+	[19836] = { stats = { { stat = "attackPower", amount = 61, index = 1 } }, family = 19740, rank = 4, only = "blessing" }, -- Blessing of Might
+	[19837] = { stats = { { stat = "attackPower", amount = 83, index = 1 } }, family = 19740, rank = 5, only = "blessing" }, -- Blessing of Might
+	[19838] = { stats = { { stat = "attackPower", amount = 112, index = 1 } }, family = 19740, rank = 6, only = "blessing" }, -- Blessing of Might
+	[19850] = { stats = { { stat = "manaRegen", amount = 18, index = 1, unit = "per5" } }, family = 19742, rank = 2, only = "blessing" }, -- Blessing of Wisdom
+	[19852] = { stats = { { stat = "manaRegen", amount = 24, index = 1, unit = "per5" } }, family = 19742, rank = 3, only = "blessing" }, -- Blessing of Wisdom
+	[19853] = { stats = { { stat = "manaRegen", amount = 30, index = 1, unit = "per5" } }, family = 19742, rank = 4, only = "blessing" }, -- Blessing of Wisdom
+	[19854] = { stats = { { stat = "manaRegen", amount = 36, index = 1, unit = "per5" } }, family = 19742, rank = 5, only = "blessing" }, -- Blessing of Wisdom
+	[19876] = { stats = { { stat = "resistShadow", amount = 30, index = 1 } }, family = 19876, rank = 1, only = "aura" }, -- Shadow Resistance Aura
+	[19888] = { stats = { { stat = "resistFrost", amount = 30, index = 1 } }, family = 19888, rank = 1, only = "aura" }, -- Frost Resistance Aura
+	[19891] = { stats = { { stat = "resistFire", amount = 30, index = 1 } }, family = 19891, rank = 1, only = "aura" }, -- Fire Resistance Aura
+	[19895] = { stats = { { stat = "resistShadow", amount = 45, index = 1 } }, family = 19876, rank = 2, only = "aura" }, -- Shadow Resistance Aura
+	[19896] = { stats = { { stat = "resistShadow", amount = 60, index = 1 } }, family = 19876, rank = 3, only = "aura" }, -- Shadow Resistance Aura
+	[19897] = { stats = { { stat = "resistFrost", amount = 45, index = 1 } }, family = 19888, rank = 2, only = "aura" }, -- Frost Resistance Aura
+	[19898] = { stats = { { stat = "resistFrost", amount = 60, index = 1 } }, family = 19888, rank = 3, only = "aura" }, -- Frost Resistance Aura
+	[19899] = { stats = { { stat = "resistFire", amount = 45, index = 1 } }, family = 19891, rank = 2, only = "aura" }, -- Fire Resistance Aura
+	[19900] = { stats = { { stat = "resistFire", amount = 60, index = 1 } }, family = 19891, rank = 3, only = "aura" }, -- Fire Resistance Aura
+	[20043] = { stats = { { stat = "resistNature", amount = 45, index = 1 } }, family = 20043, rank = 1, only = "aspect" }, -- Aspect of the Wild
+	[20190] = { stats = { { stat = "resistNature", amount = 60, index = 1 } }, family = 20043, rank = 2, only = "aspect" }, -- Aspect of the Wild
+	[20217] = { stats = { { stat = "strength", amount = 10, index = 1, unit = "percent" }, { stat = "agility", amount = 10, index = 1, unit = "percent" }, { stat = "stamina", amount = 10, index = 1, unit = "percent" }, { stat = "intellect", amount = 10, index = 1, unit = "percent" }, { stat = "spirit", amount = 10, index = 1, unit = "percent" } }, family = 20217, rank = 1, only = "blessing" }, -- Blessing of Kings
 	[20875] = { stats = { { stat = "stamina", amount = 10, index = 1 } } }, -- 17048 Rumsey Rum
-	[20905] = { stats = { { stat = "rangedAttackPower", amount = 65, index = 1 } } }, -- Trueshot Aura
-	[20906] = { stats = { { stat = "rangedAttackPower", amount = 90, index = 1 } } }, -- Trueshot Aura
+	[20905] = { stats = { { stat = "rangedAttackPower", amount = 65, index = 1 } }, family = 19506, rank = 4, only = "aura" }, -- Trueshot Aura
+	[20906] = { stats = { { stat = "rangedAttackPower", amount = 90, index = 1 } }, family = 19506, rank = 5, only = "aura" }, -- Trueshot Aura
 	[21149] = { stats = { { stat = "stamina", amount = 2, index = 1 }, { stat = "spirit", amount = 2, index = 2 } }, via = { 19705 } }, -- 17198 Egg Nog
-	[21562] = { stats = { { stat = "stamina", amount = 56, index = 1 } } }, -- Prayer of Fortitude
-	[21564] = { stats = { { stat = "stamina", amount = 70, index = 1 } } }, -- Prayer of Fortitude
-	[21849] = { stats = { { stat = "armor", amount = 324, index = 1 }, { stat = "strength", amount = 14, index = 2 }, { stat = "agility", amount = 14, index = 2 }, { stat = "stamina", amount = 14, index = 2 }, { stat = "intellect", amount = 14, index = 2 }, { stat = "spirit", amount = 14, index = 2 }, { stat = "resistHoly", amount = 20, index = 3 }, { stat = "resistFire", amount = 20, index = 4 }, { stat = "resistNature", amount = 20, index = 5 }, { stat = "resistFrost", amount = 20, index = 6 }, { stat = "resistShadow", amount = 20, index = 7 }, { stat = "resistArcane", amount = 20, index = 8 } } }, -- Gift of the Wild
-	[21850] = { stats = { { stat = "armor", amount = 385, index = 1 }, { stat = "strength", amount = 16, index = 2 }, { stat = "agility", amount = 16, index = 2 }, { stat = "stamina", amount = 16, index = 2 }, { stat = "intellect", amount = 16, index = 2 }, { stat = "spirit", amount = 16, index = 2 }, { stat = "resistHoly", amount = 27, index = 3 }, { stat = "resistFire", amount = 27, index = 4 }, { stat = "resistNature", amount = 27, index = 5 }, { stat = "resistFrost", amount = 27, index = 6 }, { stat = "resistShadow", amount = 27, index = 7 }, { stat = "resistArcane", amount = 27, index = 8 } } }, -- Gift of the Wild
 	[21920] = { stats = { { stat = "damageFrost", amount = 15, index = 1 } } }, -- 17708 Elixir of Frost Power
 	[22756] = { enchant = 2506, weapons = 42483, role = "physical" }, -- 18262 Elemental Sharpening Stone
-	[22782] = { stats = { { stat = "resistAll", amount = 10, index = 1 } }, partial = true }, -- Mage Armor
-	[22783] = { stats = { { stat = "resistAll", amount = 15, index = 1 } }, partial = true }, -- Mage Armor
+	[22782] = { stats = { { stat = "resistAll", amount = 10, index = 1 } }, family = 6117, rank = 2, only = "armor", partial = true }, -- Mage Armor
+	[22783] = { stats = { { stat = "resistAll", amount = 15, index = 1 } }, family = 6117, rank = 3, only = "armor", partial = true }, -- Mage Armor
 	[22789] = { stats = { { stat = "stamina", amount = 10, index = 1 } } }, -- 18269 Gordok Green Grog
 	[22790] = { stats = { { stat = "spirit", amount = 25, index = 1 } } }, -- 18284 Kreeg's Stout Beatdown
-	[23028] = { stats = { { stat = "intellect", amount = 31, index = 1 } } }, -- Arcane Brilliance
 	[23697] = { stats = { { stat = "spirit", amount = 10, index = 1 } } }, -- Alterac Spring Water
 	[23698] = { stats = { { stat = "spirit", amount = 10, index = 1 } }, via = { 23697 } }, -- 19318 Bottled Alterac Spring Water
 	[24361] = { stats = { { stat = "healthRegen", amount = 20, index = 1, unit = "per5" } } }, -- 20004 Major Troll's Blood Elixir
 	[24363] = { stats = { { stat = "manaRegen", amount = 12, index = 1, unit = "per5" } } }, -- 20007 Mageblood Elixir
 	[24382] = { stats = { { stat = "spirit", amount = 50, index = 1 }, { stat = "stamina", amount = 50, index = 2 } } }, -- 20079 Spirit of Zanza
 	[24383] = { stats = { { stat = "movementSpeed", amount = 20, index = 1, unit = "percent" } } }, -- 20081 Swiftness of Zanza
+	[24907] = { stats = { { stat = "critChance", amount = 3, index = 1, unit = "percent" } }, family = 24907, rank = 1, only = "aura" }, -- Moonkin Aura
 	[25037] = { stats = { { stat = "stamina", amount = 5, index = 1 } } }, -- 20709 Rumsey Rum Light
 	[25117] = { enchant = 2623, role = "caster" }, -- 20744 Minor Wizard Oil
 	[25118] = { enchant = 2624, role = "caster" }, -- 20745 Minor Mana Oil
 	[25121] = { enchant = 2627, role = "caster" }, -- 20750 Wizard Oil
 	[25122] = { enchant = 2628, role = "caster" }, -- 20749 Brilliant Wizard Oil
 	[25123] = { enchant = 2629, role = "caster" }, -- 20748 Brilliant Mana Oil
-	[25289] = { stats = { { stat = "attackPower", amount = 139, index = 1 } } }, -- Battle Shout
-	[25291] = { stats = { { stat = "attackPower", amount = 133, index = 1 } } }, -- Blessing of Might
+	[25289] = { stats = { { stat = "attackPower", amount = 139, index = 1 } }, family = 5242, rank = 7 }, -- Battle Shout
+	[25290] = { stats = { { stat = "manaRegen", amount = 40, index = 1, unit = "per5" } }, family = 19742, rank = 6, only = "blessing" }, -- Blessing of Wisdom
+	[25291] = { stats = { { stat = "attackPower", amount = 133, index = 1 } }, family = 19740, rank = 7, only = "blessing" }, -- Blessing of Might
+	[25296] = { stats = { { stat = "rangedAttackPower", amount = 120, index = 1 } }, family = 13165, rank = 7, only = "aspect" }, -- Aspect of the Hawk
 	[25660] = { stats = { { stat = "stamina", amount = 25, index = 1 } }, via = { 25661 } }, -- 21023 Dirge's Kickin' Chimaerok Chops
 	[25661] = { stats = { { stat = "stamina", amount = 25, index = 1 } } }, -- Increased Stamina
 	[25722] = { stats = { { stat = "stamina", amount = 10, index = 1 } } }, -- 21114 Rumsey Rum Dark
-	[25782] = { stats = { { stat = "attackPower", amount = 112, index = 1 } } }, -- Greater Blessing of Might
 	[25804] = { stats = { { stat = "stamina", amount = 15, index = 1 } } }, -- 21151 Rumsey Rum Black Label
-	[25898] = { stats = { { stat = "strength", amount = 10, index = 1, unit = "percent" }, { stat = "agility", amount = 10, index = 1, unit = "percent" }, { stat = "stamina", amount = 10, index = 1, unit = "percent" }, { stat = "intellect", amount = 10, index = 1, unit = "percent" }, { stat = "spirit", amount = 10, index = 1, unit = "percent" } } }, -- Greater Blessing of Kings
-	[25916] = { stats = { { stat = "attackPower", amount = 133, index = 1 } } }, -- Greater Blessing of Might
 	[26030] = { stats = { { stat = "stamina", amount = 10, index = 1 } }, via = { 18191 } }, -- 11950 Windblossom Berries
 	[27652] = { stats = { { stat = "resistArcane", amount = 15, index = 1 }, { stat = "resistFire", amount = 15, index = 1 }, { stat = "resistFrost", amount = 15, index = 1 }, { stat = "resistNature", amount = 15, index = 1 }, { stat = "resistShadow", amount = 15, index = 1 } } }, -- 22193 Bloodkelp Elixir of Resistance
 	[27653] = { stats = { { stat = "dodge", amount = 3, index = 1, unit = "percent" } } }, -- 22192 Bloodkelp Elixir of Dodging
-	[27681] = { stats = { { stat = "spirit", amount = 40, index = 1 } } }, -- Prayer of Spirit
-	[27683] = { stats = { { stat = "resistShadow", amount = 60, index = 1 } } }, -- Prayer of Shadow Protection
 	[27721] = { stats = { { stat = "spellDamage", amount = 23, index = 1 } } }, -- 22238 Very Berry Cream
 	[27722] = { stats = { { stat = "healingPower", amount = 44, index = 1 } } }, -- 22239 Sweet Surprise
 	[27723] = { stats = { { stat = "hitChance", amount = 2, index = 1, unit = "percent" } } }, -- 22237 Dark Desire
-	[27841] = { stats = { { stat = "spirit", amount = 40, index = 1 } } }, -- Divine Spirit
+	[27841] = { stats = { { stat = "spirit", amount = 40, index = 1 } }, family = 14752, rank = 4 }, -- Divine Spirit
 	[28891] = { enchant = 2684, weapons = 1097203 }, -- 23122 Consecrated Sharpening Stone
 	[28898] = { enchant = 2685 }, -- 23123 Blessed Wizard Oil
 	[29006] = { stats = { { stat = "stamina", amount = 10, index = 1 }, { stat = "stamina", amount = 10, index = 2 } } }, -- 23164 Bubbly Beverage
+	[29029] = { stats = { { stat = "manaRegen", amount = 6, index = 1, unit = "per5" } }, via = { 29040 } }, -- 23176 Fizzy Energy Drink
+	[29040] = { stats = { { stat = "manaRegen", amount = 6, index = 1, unit = "per5" } } }, -- Fizzy Energy Drink
 	[29332] = { stats = { { stat = "hitChance", amount = 2, index = 1, unit = "percent" } } }, -- 23327 Fire-toasted Bun
 	[29333] = { stats = { { stat = "spellDamage", amount = 23, index = 1 } } }, -- 23326 Midsummer Sausage
 	[29334] = { stats = { { stat = "healingPower", amount = 44, index = 1 } } }, -- 23211 Toasted Smorc
@@ -227,9 +273,9 @@ ns.BuffData = {
 	[355365] = { stats = { { stat = "movementSpeed", amount = 10, index = 1, unit = "percent" }, { stat = "strength", amount = 15, index = 3, unit = "percent" }, { stat = "agility", amount = 15, index = 3, unit = "percent" }, { stat = "stamina", amount = 15, index = 3, unit = "percent" }, { stat = "intellect", amount = 15, index = 3, unit = "percent" }, { stat = "spirit", amount = 15, index = 3, unit = "percent" } } }, -- Spirit of Zandalar
 	[355366] = { stats = { { stat = "health", amount = 300, index = 1 }, { stat = "manaRegen", amount = 10, index = 3, unit = "per5" } }, partial = true }, -- Warchief's Blessing
 	[398608] = { enchant = 22, weapons = 173555, role = "physical" }, -- 202316 Runecarving Test - Crippling Poison
-	[403215] = { stats = { { stat = "stamina", amount = 2, index = 1 } } }, -- Commanding Shout
-	[403619] = { stats = { { stat = "physicalDamage", amount = 1, index = 3 }, { stat = "spellDamage", amount = 1, index = 3 }, { stat = "healingPower", amount = 1, index = 5 } }, partial = true }, -- Fel Armor
-	[425600] = { stats = { { stat = "strength", amount = 1, index = 1 }, { stat = "agility", amount = 1, index = 2 } }, partial = true }, -- Horn of Lordaeron
+	[403215] = { stats = { { stat = "stamina", amount = 2, index = 1 } }, family = 403215, rank = 1 }, -- Commanding Shout
+	[403619] = { stats = { { stat = "physicalDamage", amount = 1, index = 3 }, { stat = "spellDamage", amount = 1, index = 3 }, { stat = "healingPower", amount = 1, index = 5 } }, family = 403619, rank = 1, only = "armor", partial = true }, -- Fel Armor
+	[425600] = { stats = { { stat = "strength", amount = 1, index = 1 }, { stat = "agility", amount = 1, index = 2 } }, family = 425600, rank = 1, partial = true }, -- Horn of Lordaeron
 	[426606] = { stats = { { stat = "strength", amount = 1, index = 1 }, { stat = "agility", amount = 1, index = 1 }, { stat = "stamina", amount = 1, index = 1 }, { stat = "intellect", amount = 1, index = 1 }, { stat = "spirit", amount = 1, index = 1 } } }, -- 210708 Elixir of Coalesced Regret
 	[430948] = { stats = { { stat = "manaRegen", amount = 8, index = 1, unit = "per5" } } }, -- 211953 Scroll of Arcane Recovery I
 	[430949] = { stats = { { stat = "spellHit", amount = 1, index = 1, unit = "percent" } } }, -- 211954 Scroll of Arcane Accuracy I
@@ -244,7 +290,7 @@ ns.BuffData = {
 	[458821] = { enchant = 7542, weapons = 173555, role = "physical" }, -- 226374 Occult Poison I
 	[460332] = { stats = { { stat = "spirit", amount = 10, index = 1 }, { stat = "stamina", amount = 15, index = 2 } } }, -- 227286 Warmed Rumsey Rum with Cream
 	[460940] = { stats = { { stat = "health", amount = 300, index = 1 }, { stat = "manaRegen", amount = 10, index = 3, unit = "per5" } }, partial = true }, -- Might of Stormwind
-	[461475] = { stats = { { stat = "spellCrit", amount = 5, index = 1, unit = "percent" }, { stat = "attackPower", amount = 3, index = 2 }, { stat = "critChance", amount = 5, index = 3, unit = "percent" }, { stat = "rangedAttackPower", amount = 3, index = 4 } } }, -- Valor of Azeroth
+	[461475] = { stats = { { stat = "spellCrit", amount = 5, index = 1, unit = "percent" }, { stat = "attackPower", amount = 3, index = 2 }, { stat = "critChance", amount = 5, index = 3, unit = "percent" }, { stat = "rangedAttackPower", amount = 3, index = 4 } }, family = 461475, rank = 1 }, -- Valor of Azeroth
 	[461520] = { stats = { { stat = "health", amount = 300, index = 1 }, { stat = "manaRegen", amount = 10, index = 3, unit = "per5" }, { stat = "health", amount = 300, index = 1 }, { stat = "manaRegen", amount = 10, index = 3, unit = "per5" }, { stat = "spellCrit", amount = 10, index = 1, unit = "percent" }, { stat = "attackPower", amount = 140, index = 2 }, { stat = "critChance", amount = 5, index = 3, unit = "percent" }, { stat = "rangedAttackPower", amount = 140, index = 4 }, { stat = "movementSpeed", amount = 10, index = 1, unit = "percent" }, { stat = "strength", amount = 15, index = 3, unit = "percent" }, { stat = "agility", amount = 15, index = 3, unit = "percent" }, { stat = "stamina", amount = 15, index = 3, unit = "percent" }, { stat = "intellect", amount = 15, index = 3, unit = "percent" }, { stat = "spirit", amount = 15, index = 3, unit = "percent" } }, via = { 460940, 355366, 355363, 355365 }, partial = true }, -- 228227 Scroll of Overwhelming Power
 	[463864] = { stats = { { stat = "spellDamage", amount = 30, index = 1 }, { stat = "attackPower", amount = 30, index = 2 }, { stat = "healingPower", amount = 30, index = 3 }, { stat = "rangedAttackPower", amount = 30, index = 4 } } }, -- 228978 Enchanted Sigil: Flowing Waters
 	[463868] = { enchant = 7602, role = "caster" }, -- 228980 Conductive Shield Coating
@@ -351,8 +397,11 @@ ns.BuffData = {
 	[1293742] = { stats = { { stat = "stamina", amount = 30, index = 1 } }, partial = true }, -- 274275 Flask of Natural Precision
 	[1293743] = { stats = { { stat = "stamina", amount = 30, index = 1 } }, partial = true }, -- 274276 Flask of Natural Swiftness
 	[1296202] = { stats = { { stat = "intellect", amount = 2, index = 2 } } }, -- 275069 Scroll of Rat Familiar
-	[1299346] = { stats = { { stat = "rangedAttackPower", amount = 15, index = 1 } } }, -- Trueshot Aura
-	[1299348] = { stats = { { stat = "rangedAttackPower", amount = 30, index = 1 } } }, -- Trueshot Aura
+	[1299346] = { stats = { { stat = "rangedAttackPower", amount = 15, index = 1 } }, family = 19506, rank = 1, only = "aura" }, -- Trueshot Aura
+	[1299348] = { stats = { { stat = "rangedAttackPower", amount = 30, index = 1 } }, family = 19506, rank = 2, only = "aura" }, -- Trueshot Aura
+	[1299445] = { stats = { { stat = "attackPower", amount = 70, index = 2 } }, family = 13161, rank = 2, only = "aspect" }, -- Aspect of the Beast
+	[1299446] = { stats = { { stat = "attackPower", amount = 90, index = 2 } }, family = 13161, rank = 3, only = "aspect" }, -- Aspect of the Beast
+	[1299447] = { stats = { { stat = "attackPower", amount = 110, index = 2 } }, family = 13161, rank = 4, only = "aspect" }, -- Aspect of the Beast
 	[1302285] = { stats = { { stat = "intellect", amount = 6, index = 2 } } }, -- 277483 Scroll of Frog Familiar
 	[1302303] = { stats = { { stat = "intellect", amount = 12, index = 2 } } }, -- 277493 Scroll of Cat Familiar
 	[1310077] = { stats = { { stat = "damageHoly", amount = 40, index = 1 } } }, -- 21546 Elixir of Holy Power

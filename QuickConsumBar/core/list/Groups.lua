@@ -9,6 +9,7 @@ Groups.TABS = {
 	{ key = "all", label = "All", always = true },
 	{ key = "food", label = "Food", always = true },
 	{ key = "drink", label = "Drink", always = true },
+	{ key = "spell", label = "Spells" },
 	{ key = "elixir", label = "Elixirs" },
 	{ key = "buff", label = "Buffs" },
 	{ key = "weapon", label = "Weapon" },
@@ -20,9 +21,9 @@ local POTION, ELIXIR, FLASK, SCROLL, FOOD_AND_DRINK, BANDAGE = 1, 2, 3, 4, 5, 7
 local BY_SUBCLASS = { [POTION] = "potion", [BANDAGE] = "potion", [ELIXIR] = "elixir", [FLASK] = "elixir", [SCROLL] = "buff" }
 
 -- Kinds whose items leave a buff: on All they come first, and using one keeps the list open for the next.
-Groups.BUFF_KINDS = { elixir = true, buff = true, weapon = true }
+Groups.BUFF_KINDS = { spell = true, elixir = true, buff = true, weapon = true }
 -- The order of kinds on All: what is missing first, then food and drink together, then what heals in a fight.
-Groups.ORDER = { elixir = 1, buff = 2, weapon = 3, food = 4, drink = 4, potion = 5 }
+Groups.ORDER = { spell = 0, elixir = 1, buff = 2, weapon = 3, food = 4, drink = 4, potion = 5 }
 
 -- effect: from Effect.Parse (or nil). The seated clause decides ("while drinking" -> "drink",
 -- "while eating" -> "food"); without it, "drink" when it restores mana and no health; else "food".
