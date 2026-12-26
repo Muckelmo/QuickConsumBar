@@ -575,12 +575,13 @@ SelfTest.Add("scan", function(t)
 		if not seen[id] then
 			seen[id] = true
 			local _, _, _, _, _, classID, subClassID = C_Item.GetItemInfoInstant(id)
-			if not IsFood({ classID = classID, subClassID = subClassID }) then other[#other + 1] = id end
+			local listed = ns.Categories.Matches(ns.App.category, { classID = classID, subClassID = subClassID })
+			if not listed then other[#other + 1] = id end
 		end
 	end
 	t.data.slots = #ns.Bags.Scan(function() return false end)
 	t.data.other = other
-	t:Expect(#other == 0, "item data read for " .. #other .. " items that are not food: " .. table.concat(other, ", "))
+	t:Expect(#other == 0, "item data read for " .. #other .. " items the list never shows: " .. table.concat(other, ", "))
 end)
 
 -- The second open reads no tooltip for an item whose Use text it already read whole.
