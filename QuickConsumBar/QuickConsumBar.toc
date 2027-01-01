@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: QuickConsumBar
-## Notes: Missing buffs, food and drink from your bags, one key away. Based on QuickFoodBar by Marten Elfving.
-## Author: Muckelmo, Marten Elfving
+## Notes: Missing buffs, food and drink from your bags, one key away. Based on QuickFoodBar by Martenere.
+## Author: Muckelmo, Martenere
 ## Version: @project-version@
 ## IconTexture: 134842
 ## X-Curse-Project-ID: 1906059

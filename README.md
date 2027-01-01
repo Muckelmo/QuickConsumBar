@@ -102,6 +102,6 @@ Commands
 
 Credits
 
-QuickConsumBar is a fork of [QuickFoodBar](https://github.com/Martenere/QuickFoodBar) by Marten Elfving.
+QuickConsumBar is a fork of [QuickFoodBar](https://github.com/Martenere/QuickFoodBar) by Martenere.
 
 The original addon provides the menu, visual styles and item effect descriptions. QuickConsumBar builds on that foundation with buff detection, weapon enhancements and consumable filtering.
